@@ -100,7 +100,6 @@ h1:focus-visible{outline:none}
 .tile{min-height:72px;border-radius:16px;border:2px solid var(--line);background:var(--panel);padding:10px 12px;font-weight:650;font-size:20px;line-height:1.15;overflow-wrap:anywhere}
 .tile[aria-pressed=true]{background:var(--cream);color:#1a1a12;border-color:var(--mango)}
 .tile.wide{grid-column:1/-1}
-.tile svg{width:66px;height:66px;display:block;margin:4px auto}
 
 /* Setup */
 fieldset{border:0;padding:0;display:grid;gap:10px;min-width:0}
@@ -272,8 +271,8 @@ function rnd(n){const a=new Uint32Array(1),lim=Math.floor(2**32/n)*n;do crypto.g
 const pick=a=>a[rnd(a.length)];
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
 const freshCfg=()=>({n:6,names:Array(12).fill(''),ai:null,det:'random',detRound:2,acc:'100',safe:false});
-let S=load(), E={}, cleanups=[], shownAt=0;
-function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.cfg&&SCREENS_OK(s))return s}catch(e){}return{screen:'setup',cfg:freshCfg(),games:0}}
+let S, E={}, cleanups=[], shownAt=0;
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.cfg&&SCREENS_OK(s)){if(!V[s.screen])s.screen='night';return s}}catch(e){}return{screen:'setup',cfg:freshCfg(),games:0}}
 function SCREENS_OK(s){return s.screen==='setup'||(Array.isArray(s.players)&&s.players.length>=4)}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 const living=()=>S.players.filter(p=>!p.out), lAI=()=>living().filter(p=>p.ai), lHum=()=>living().filter(p=>!p.ai);
@@ -300,13 +299,16 @@ const SFX={
  robot(){[220,330,180,440,160].forEach((f,i)=>tone(f,i*.09,.1,'square',.07))},
  sting(){tone(146,0,1.2,'triangle',.2);tone(207,.05,1.2,'triangle',.13)},
  roll(){for(let i=0;i<26;i++)tone(90+i*3,i*.09,.07,'triangle',.07+i*.005)},
+ /* Same chime for every role, so it gives nothing away. */
+ seen(){[784,1175,1568].forEach((f,i)=>tone(f,i*.14,.5,'triangle',.4))},
+ again(){for(let i=0;i<6;i++)tone(i%2?520:980,i*.16,.15,'square',.22)},
  alarm(){for(let i=0;i<4;i++)tone(i%2?660:880,i*.2,.17,'square',.07)}};
 
 /* ================= GAME FLOW ================= */
 function startGame(){
  const c=S.cfg,names=c.names.slice(0,c.n).map(s=>s.trim()),a=aiCount(c);
  const roles=shuffle(names.map((_,i)=>i<a)),sure=sureDays(c),late=sure.filter(r=>r>=2);
- S={cfg:c,mute:S.mute,games:(S.games||0)+1,screen:'reveal',idx:0,round:1,votes:{},ways:[],prompts:[],undo:[],
+ S={cfg:c,mute:S.mute,games:(S.games||0)+1,screen:'reveal',idx:0,round:1,ways:[],prompts:[],undo:[],
   players:names.map((name,i)=>({name,ai:roles[i],out:null})),
   detRound:c.det==='off'?0:c.det==='choose'?Math.min(c.detRound,maxDay(c)):pick(late.length?late:[1]),detUsed:false,scan:null,winner:null};
  go('reveal')
@@ -314,11 +316,9 @@ function startGame(){
 function snap(kind,who){const {undo,...rest}=S;S.undo.push({kind,who,round:S.round,s:JSON.stringify(rest)})}
 function undoLast(){const u=S.undo.pop();if(!u)return;const cur=S;S=JSON.parse(u.s);
  Object.assign(S,{undo:cur.undo,prompts:cur.prompts,ways:cur.ways,mute:cur.mute,detUsed:cur.detUsed,scan:cur.scan});
- if(u.kind==='night'){S.votes={};S.idx=0;go('night')}else go('vote')}
-function resolveNight(){
- if(S.round===1&&S.cfg.safe){S.dawn={fail:pick(FAILS)};return go('dawn')}
- const tally={};for(const v of Object.values(S.votes))tally[v]=(tally[v]||0)+1;
- const top=Math.max(...Object.values(tally)),who=pick(Object.keys(tally).filter(k=>tally[k]===top));
+ go(u.kind==='night'?'night':'vote')}
+function resolveNight(who){
+ if(!who){S.dawn={fail:pick(FAILS)};return go('dawn')}
  snap('night',who);
  const left=WAYS.map((_,i)=>i).filter(i=>!S.ways.includes(i)),w=pick(left);S.ways.push(w);
  byName(who).out={kind:'night',round:S.round,way:WAYS[w]};S.dawn={who,way:WAYS[w]};S.winner=winner();go('dawn')
@@ -333,13 +333,11 @@ function banish(who){
  snap('vote',who);const p=byName(who);p.out={kind:'vote',round:S.round};
  S.verdict={who,ai:p.ai,line:pick(p.ai?GOTCHA:OOPS)};S.winner=winner();go('verdict')
 }
-function nextRound(){if(S.winner)return go('ending');S.round++;S.votes={};S.idx=0;go('night')}
+function nextRound(){if(S.winner)return go('ending');S.round++;go('night')}
 
 /* ================= ART ================= */
 const HEART='<svg class="icon beat" viewBox="0 0 100 100" aria-hidden="true"><path fill="#63dc92" d="M50 88C18 64 8 48 8 32 8 18 18 10 29 10c9 0 16 5 21 13C55 15 62 10 71 10c11 0 21 8 21 22 0 16-10 32-42 56Z"/><path fill="none" stroke="#0a2a1b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" d="M14 48h20l7-16 12 32 8-20 4 4h21"/></svg>';
 const ROBOT='<svg class="icon glitch" viewBox="0 0 100 100" aria-hidden="true"><path stroke="#62ccff" stroke-width="4" d="M50 24V10"/><circle cx="50" cy="9" r="5" fill="#ff6f91"/><rect x="16" y="24" width="68" height="56" rx="13" fill="#62ccff"/><path fill="#62ccff" d="M6 42h7v20H6zM87 42h7v20h-7zM36 83h28v8H36z"/><rect x="25" y="36" width="50" height="20" rx="7" fill="#061826"/><path fill="#ff6f91" d="M32 42h12v8H32zM56 42h12v8H56z"/><path stroke="#061826" stroke-width="4" fill="none" d="M32 68h8l4-5 6 9 5-7 4 3h9"/></svg>';
-const gift=(a,b)=>`<svg viewBox="0 0 60 60" aria-hidden="true"><path fill="${a}" d="M8 28h44v26H8zM5 18h50v11H5z"/><path fill="${b}" d="M26 18h8v36h-8z"/><path fill="none" stroke="${b}" stroke-width="4" d="M30 17C22 2 10 8 17 15c3 3 9 2 13 2 4 0 10 1 13-2 7-7-5-13-13 2Z"/></svg>`;
-const GIFTS=[['#ff7a59','#fff3e0'],['#63dc92','#b3261e'],['#ffb938','#0f6b45'],['#ff6f91','#fff3e0'],['#8fd0ff','#b3261e'],['#c9a6ff','#ffb938']];
 const FACE='<svg viewBox="0 0 90 120" aria-hidden="true"><path fill="none" stroke="#5ff2da" stroke-width="1.5" d="M45 18c20 0 27 15 26 34-1 24-14 40-26 40S20 76 19 52c-1-19 6-34 26-34ZM28 50h11M51 50h11M45 52v16h-5M35 78c6 4 14 4 20 0M36 92v10C20 106 10 110 6 120M54 92v10c16 4 26 8 30 18"/></svg>';
 const GEAR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path stroke-linejoin="round" d="M10 2h4l.6 3 2.2 1.2 2.8-1 2 3.5L19.400 11v2l2.200 2.300-2 3.500-2.800-1L14.600 19 14 22h-4l-.6-3-2.200-1.200-2.800 1-2-3.500L4.600 13v-2L2.400 8.700l2-3.500 2.800 1L9.400 5Z"/></svg>';
 
@@ -350,7 +348,7 @@ const names=l=>`<div class="grid">${l.map(p=>tile(p.name,esc(p.name))).join('')}
 const join=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
 const chapter=set=>{const v=set[Math.min(S.round,set.length)-1];return v[S.games%v.length]};
 const pav=()=>`<p class="pav"><strong>Pavlova:</strong> ${PAV[Math.min(S.round,PAV.length)-1]}</p>`;
-function cover(p,label){return{cls:'mid',html:`<p>Pass the phone to</p><h1 class="who" tabindex="-1">${esc(p.name)}</h1><p class="small">Everyone else, eyes off the screen.</p>`,
+function cover(p,label,note){return{cls:'mid',html:`<p>Pass the phone to</p><h1 class="who" tabindex="-1">${esc(p.name)}</h1><p class="small">Everyone else, eyes off the screen.</p><p class="small">${note}</p>`,
  acts:`<button class="btn hold" data-hold="priv"><span>I’m ${esc(p.name)} – ${label}<small>Press and hold</small></span></button>`}}
 
 const V={
@@ -360,7 +358,7 @@ setup(){const c=S.cfg,a=aiCount(c),mx=maxAI(c),sure=sureDays(c),last=sure[sure.l
  const step=(k,val,lo,hi,l)=>`<div class="step"><button data-step="${k}" data-d="-1" aria-label="Fewer ${l}" ${val<=lo?'disabled':''}>−</button><output>${val}</output><button data-step="${k}" data-d="1" aria-label="More ${l}" ${val>=hi?'disabled':''}>+</button></div>`;
  return{cls:'setup',html:`<div><h1 tabindex="-1">Human or AI?</h1><h2 style="color:var(--mango);margin-top:6px">A Murderous Christmas</h2></div>
  <fieldset><legend>How many players?</legend>${step('n',c.n,4,12,'players')}</fieldset>
- <fieldset><legend>Who’s here?</legend><p class="small">Sit in this order, so the phone goes round easily. Host playing too? Add your own name.</p>
+ <fieldset><legend>Who’s here?</legend><p class="small">Sit in this order, so the phone goes round easily. Don’t add the host: they run the night and will see who the AIs are.</p>
  ${c.names.slice(0,c.n).map((n,i)=>`<label class="name"><span>${i+1}</span><input data-name="${i}" value="${esc(n)}" maxlength="14" placeholder="Name" aria-label="Player ${i+1} name" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="${i<c.n-1?'next':'done'}"></label>`).join('')}
  ${c.names.some(Boolean)?'<button class="btn alt" data-act="clearNames">Clear names</button>':''}</fieldset>
  <fieldset><legend>How many AIs?</legend>${step('ai',a,1,mx,'AIs')}<p class="small">${a===Math.min(autoAI(c.n),mx)?`Suggested for ${c.n} players.`:`We suggest ${Math.min(autoAI(c.n),mx)} for ${c.n} players.`}</p></fieldset>
@@ -372,7 +370,7 @@ setup(){const c=S.cfg,a=aiCount(c),mx=maxAI(c),sure=sureDays(c),last=sure[sure.l
  <fieldset><legend>Sound</legend><div class="seg"><button data-act="soundOn" aria-pressed="${!S.mute}">On</button><button data-act="soundOff" aria-pressed="${!!S.mute}">Off</button></div></fieldset>`,
  acts:`<p class="err" id="err" role="alert"></p><button class="btn" data-act="start">Start the party</button>`}},
 
-reveal(){const p=S.players[S.idx];if(!E.priv)return cover(p,'reveal my role');
+reveal(){const p=S.players[S.idx];if(!E.priv)return cover(p,'reveal my role',p.seen?'This role has already been seen once. Looking again sets off an alarm.':'A chime plays when the role is seen.');
  const mates=S.players.filter(q=>q.ai&&q!==p).map(q=>esc(q.name));
  return{mood:p.ai?'ai':'human',cls:'mid',priv:1,html:(p.ai?ROBOT:HEART)+`<p>${p.ai?'You are an':'You are'}</p><h1 class="role ${p.ai?'ai':'human'}" tabindex="-1">${p.ai?'AI':'HUMAN'}</h1>
  <p>${p.ai?'Stop Christmas. Take out the guests and don’t get caught.':'Save Christmas. Find the AIs and banish them.'}</p>${p.ai&&mates.length?`<p class="pav">Your fellow AI${mates.length>1?'s':''}: <strong>${join(mates)}</strong></p>`:''}`,
@@ -380,20 +378,18 @@ reveal(){const p=S.players[S.idx];if(!E.priv)return cover(p,'reveal my role');
 
 ready(){return story('Everyone knows who they are.',['Hand the phone to the host.'],'I’m the host')},
 opening(){return story('Something is wrong with Christmas',OPENING,'Begin the first night')},
-night(){const c=chapter(NIGHTS);return story(c[0],['<p class="say">Night falls on the backyard... everyone close your eyes.</p>',c[1],'<p class="small">Open them only when the phone reaches you. Take your turn, then pass it on.</p>',pav()],'Pass the phone round',{mood:'night'})},
+night(){const c=chapter(NIGHTS);return story(c[0],['<p class="say">Night falls on the backyard... everyone close your eyes.</p>',c[1],pav()],'Eyes are closed',{mood:'night'})},
 
-nightpass(){const l=living(),p=l[S.idx];if(!E.priv)return{...cover(p,'take my turn'),mood:'night'};
- const done='<button class="btn" data-act="nightNext" disabled>Hide and pass on</button>';
- if(p.ai){const m=lAI().filter(q=>q!==p).map(q=>esc(q.name));
-  return{mood:'night',priv:1,html:`<h1 tabindex="-1">Choose your victim</h1><p class="small">${m.length?`Fellow AI${m.length>1?'s':''}: ${join(m)}. Most votes wins.`:'Pick one guest, then hide the screen.'}</p>${names(lHum())}`,acts:done}}
- if(E.decoy===undefined)E.decoy=rnd(2);
- return E.decoy?{mood:'night',priv:1,html:`<h1 tabindex="-1">Who’s acting suspicious?</h1><p class="small">Pick one guest, then hide the screen.</p>${names(l.filter(q=>q!==p))}`,acts:done}
- :{mood:'night',priv:1,html:`<h1 tabindex="-1">Which present hides the AI?</h1><p class="small">Tap one present, then hide the screen.</p><div class="grid">${GIFTS.map((g,i)=>tile(i,gift(...g)+`<span hidden>Present ${i+1}</span>`)).join('')}</div>`,acts:done}},
-nightdone(){return{...story('Everyone’s had a turn.',['Hand the phone to the host.','<p class="small">Host: tell everyone to open their eyes, then carry on.</p>'],'Wake the backyard'),mood:'night'}},
+nightcall(){const ai=lAI().length>1?'AIs':'AI',safe=S.round===1&&S.cfg.safe,line=t=>`<p class="say">${t}</p>`;
+ return{mood:'night',html:`<h1 tabindex="-1">Host, read this out</h1><div class="story">${line(`“${ai}, open your eyes.”`)}${safe
+  ?line(ai==='AIs'?'“Look around and find each other.”':'“Look around. Remember these faces.”')
+  :line(ai==='AIs'?'“Without a sound, agree on your victim and point.”':'“Without a sound, point at your victim.”')}${line(`“${ai}, close your eyes.”`)}</div>
+ ${safe?'<p class="small">Nobody is taken out tonight.</p>':`<p>Now tap who they chose. Keep the screen to yourself.</p><div class="grid">${living().map(p=>tile(p.name,esc(p.name))).join('')}${tile('','Nobody was taken out','wide')}</div>`}`,
+ acts:`<button class="btn" data-act="nightDone" ${safe?'':'disabled'}>Wake everyone up</button>`}},
 
 dawn(){const c=chapter(DAYS),d=S.dawn;
- return story(c[0],d.fail?[c[1],`<p class="say">${d.fail}</p>`,'Nobody is out. But now you know they’re here.',pav()]
- :[c[1],`<p class="say">${esc(d.who)} ${d.way}.</p>`,'Christmas is in danger.',`<p class="small">${esc(d.who)} is out. No talking, no hints, but you may keep eating.</p>`,pav()],'Carry on',{mood:'day'})},
+ const up='<p class="say">“Everyone, open your eyes.”</p>';return story(c[0],d.fail?[up,c[1],`<p class="say">${d.fail}</p>`,'Nobody is out. But now you know they’re here.',pav()]
+ :[up,c[1],`<p class="say">${esc(d.who)} ${d.way}.</p>`,'Christmas is in danger.',`<p class="small">${esc(d.who)} is out. No talking, no hints, but you may keep eating.</p>`,pav()],'Carry on',{mood:'day'})},
 prompt(){return{mood:'day',cls:'mid',html:`<p>Everyone answers out loud</p><h1 class="prompt" tabindex="-1">${S.prompt<0?'Host’s choice: make up a question!':PROMPTS[S.prompt]}</h1><p class="small">Start with ${esc(S.starter)} and go round. Listen for anyone a bit too vague.</p>`,acts:'<button class="btn" data-act="next">Everyone’s answered</button>'}},
 
 found(){return story('Under the Christmas tree…',['Behind the last present, wrapped in a 1997 newspaper, someone finds a dusty Human/AI Detector.',
@@ -410,7 +406,7 @@ scanres(){const a=S.scan.ai;return{mood:a?'ai':'human',cls:'mid',html:`${a?ROBOT
 discuss(){const t=S.timer;return{mood:'day',cls:'mid',html:`<h1 tabindex="-1">Who’s the machine?</h1><p>Accuse. Deny. Act natural.</p><div class="clock" id="clock" role="timer"></div>
  <div class="seg" style="width:100%">${[60,75,90].map(d=>`<button data-dur="${d}" aria-pressed="${t.dur===d}">${d} sec</button>`).join('')}</div>`,
  acts:'<button class="btn alt" data-act="timer" id="tbtn"></button><button class="btn" data-act="next">Go to the vote</button>'}},
-vote(){return{mood:'day',html:`<h1 tabindex="-1">Time to vote</h1><p>On three, everyone points at who to banish. Host, tap the result.</p><div class="grid">${living().map(p=>tile(p.name,esc(p.name))).join('')}${tile('','No banishment / tie','wide')}</div>`,acts:'<button class="btn danger" data-act="voteDone" disabled>Choose the result</button>'}},
+vote(){return{mood:'day',html:`<h1 tabindex="-1">Time to vote</h1><p>Vote out loud: on three, everyone points. Then, host, tap who was banished to reveal what they really are.</p><div class="grid">${living().map(p=>tile(p.name,esc(p.name))).join('')}${tile('','No banishment / tie','wide')}</div>`,acts:'<button class="btn danger" data-act="voteDone" disabled>Choose the result</button>'}},
 verdict(){const v=S.verdict;
  if(!v)return story('Nobody is banished',['The vote goes nowhere. Everyone glares at each other and reaches for the last of the prawns.','Somewhere at the table, an AI quietly relaxes.'],'On to the next night',{mood:'day'});
  if(!E.shown)return{mood:'night',cls:'mid',html:`<h1 class="who" tabindex="-1">${esc(v.who)}</h1><p style="font-size:30px">was…</p><div class="dots" aria-hidden="true">…</div>`};
@@ -439,7 +435,6 @@ function render(keep){
 }
 function confetti(){for(let i=0;i<46;i++){const c=document.createElement('div');c.className='conf';c.style.cssText=`left:${rnd(100)}%;background:${COLS[i%5]};animation-duration:${2+rnd(22)/10}s;animation-delay:${rnd(8)/10}s`;$('#app').append(c)}}
 const AFTER={
- nightpass(){if(E.priv){E.ok=false;later(()=>{E.ok=true;armNight()},3000)}},   // same minimum time for everyone
  dawn(){SFX.sting()},
  verdict(){if(!S.verdict)return;if(!E.shown){SFX.roll();later(()=>{E.shown=true;render()},2600)}else if(S.verdict.ai){SFX.good();confetti()}else SFX.bad()},
  scanres(){S.scan.ai?SFX.robot():SFX.good()},
@@ -447,7 +442,6 @@ const AFTER={
  discuss(){drawClock();every(drawClock,200)},
  scan(){E.face=E.face||'environment';startCam();cleanups.push(stopCam)}
 };
-function armNight(){const b=$('[data-act=nightNext]');if(b)b.disabled=!(E.ok&&E.sel!==undefined)}
 
 /* Discussion timer */
 function drawClock(){const t=S.timer;let ms=t.endAt?t.endAt-Date.now():t.left===null?t.dur*1000:t.left;
@@ -492,13 +486,13 @@ function startFrom(){const c=S.cfg,l=c.names.slice(0,c.n).map(s=>s.trim().replac
  document.querySelectorAll('[data-name]').forEach((e,i)=>e.setAttribute('aria-invalid',i===bad));
  if(bad>=0){$('#err').textContent=msg;const f=document.querySelector(`[data-name="${bad}"]`);f.focus({preventScroll:true});f.scrollIntoView({block:'center'});return}
  l.forEach((n,i)=>c.names[i]=n);startGame()}
-const NEXT={ready:()=>go('opening'),opening:()=>go('night'),night:()=>{S.idx=0;S.votes={};go('nightpass')},nightdone:resolveNight,
+const NEXT={ready:()=>go('opening'),opening:()=>go('night'),night:()=>go('nightcall'),
  dawn:()=>S.winner?go('ending'):toPrompt(),prompt:afterPrompt,found:()=>go('pick'),scanres:()=>go('discuss'),discuss:()=>{S.timer.endAt=null;go('vote')},verdict:nextRound};
 const ACT={
  start:startFrom,clearNames(){S.cfg.names.fill('');save();render(1)},soundOn(){S.mute=false;save();render(1);SFX.good()},soundOff(){S.mute=true;save();render(1)},
  next:()=>NEXT[S.screen](),
  revealNext(){if(++S.idx>=S.players.length){S.idx=0;go('ready')}else go('reveal')},
- nightNext(){const p=living()[S.idx];if(p.ai)S.votes[p.name]=E.sel;if(++S.idx>=living().length)go('nightdone');else go('nightpass')},
+ nightDone(){resolveNight(E.sel)},
  pickDone(){S.scan={who:E.sel};go('scan')},rePick(){S.scan=null;go('pick')},scanGo:runScan,flip(){E.face=E.face==='user'?'environment':'user';startCam()},
  voteDone(){banish(E.sel===''?null:E.sel)},
  timer(){const t=S.timer;if(t.endAt){t.left=Math.max(1,t.endAt-Date.now());t.endAt=null}else t.endAt=Date.now()+(t.left||t.dur*1000);save();drawClock()},
@@ -513,15 +507,17 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
  const d=b.dataset,c=S.cfg;
  if(d.act)return ACT[d.act]();
  if(d.pick!==undefined){E.sel=d.pick;document.querySelectorAll('[data-pick]').forEach(t=>t.setAttribute('aria-pressed',t===b));
-  if(S.screen==='nightpass')return armNight();const go_=$('.acts .btn');go_.disabled=false;go_.textContent=S.screen==='pick'?`Scan ${E.sel}`:E.sel===''?'Nobody is banished':`Banish ${E.sel}`;return}
+  const go_=$('.acts .btn');go_.disabled=false;if(S.screen==='nightcall')return;go_.textContent=S.screen==='pick'?`Scan ${E.sel}`:E.sel===''?'Nobody is banished':`Banish ${E.sel}`;return}
  if(d.set){c[d.set]=d.set==='safe'?d.v==='true':d.v;save();return render(1)}
  if(d.step){const n=+d.d;if(d.step==='n'){c.n=Math.max(4,Math.min(12,c.n+n));c.ai=null}else if(d.step==='ai')c.ai=Math.max(1,Math.min(maxAI(c),aiCount(c)+n));else c.detRound=Math.max(1,Math.min(maxDay(c),c.detRound+n));save();return render(1)}
  if(d.dur){S.timer={dur:+d.dur,left:null,endAt:null};save();document.querySelectorAll('[data-dur]').forEach(t=>t.setAttribute('aria-pressed',t===b));drawClock()}
 });
 document.addEventListener('input',e=>{const i=e.target.dataset.name;if(i!==undefined){S.cfg.names[i]=e.target.value;e.target.removeAttribute('aria-invalid');$('#err').textContent='';save()}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.name!==undefined){const n=document.querySelector(`[data-name="${+e.target.dataset.name+1}"]`);n?n.focus():e.target.blur()}});
+/* Everyone hears each reveal. A second look at the same role sounds an alarm. */
+function markSeen(){const p=S.players[S.idx];if(p.seen)SFX.again();else SFX.seen();p.seen=true;save()}
 function holdable(b){let t=null;const isMenu=b.dataset.hold==='menu';
- const start=()=>{if(t)return;b.classList.add('holding');t=setTimeout(()=>{t=null;b.classList.remove('holding');if(isMenu)openMenu();else{E={priv:true};render()}},isMenu?800:1000)};
+ const start=()=>{if(t)return;b.classList.add('holding');t=setTimeout(()=>{t=null;b.classList.remove('holding');if(isMenu)openMenu();else{E={priv:true};if(S.screen==='reveal')markSeen();render()}},isMenu?800:1000)};
  const stop=()=>{if(!t)return;clearTimeout(t);t=null;b.classList.remove('holding');toast(isMenu?'Host only: press and hold':'Keep holding for one second')};
  b.addEventListener('pointerdown',e=>{if(e.button)return;e.preventDefault();start()});
  ['pointerup','pointerleave','pointercancel'].forEach(n=>b.addEventListener(n,stop));
@@ -536,7 +532,7 @@ document.addEventListener('visibilitychange',()=>{
 /* ================= BOOT ================= */
 let f='M0 112h400v5H0zM0 136h400v5H0z';for(let x=2;x<400;x+=17)f+=`M${x} 150V106l6-6 6 6v44z`;$('#fence').setAttribute('d',f);
 for(let i=0;i<9;i++){const b=document.createElement('b');b.style.cssText=`left:${i%2?rnd(3):94+rnd(4)}%;top:${30+rnd(58)}%;animation-delay:${-rnd(9)}s,${-rnd(34)/10}s`;$('#sky').append(b)}
-render();
+S=load();render();
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
