@@ -42,8 +42,9 @@ body[data-story='2']{--sky1:#08121a;--sky2:#15313d;--glow:#8a4a30;--day1:#14262e
 #sky .n{background:linear-gradient(#080d22,#16204a 65%,#34345c)}
 #sky .d{background:linear-gradient(var(--day1),var(--day2) 68%,var(--day3) 112%)}
 #sky .h{background:radial-gradient(circle at 50% 36%,#1f7a4a,#0a2a1b 72%)}
+#sky .m{background:radial-gradient(circle at 50% 36%,#7d1218,#1c0406 74%)}
 #sky .a{background:radial-gradient(circle at 50% 36%,#125a86,#061826 72%)}
-body[data-mood=night] #sky .n,body[data-mood=day] #sky .d,body[data-mood=human] #sky .h,body[data-mood=ai] #sky .a{opacity:1}
+body[data-mood=night] #sky .n,body[data-mood=day] #sky .d,body[data-mood=human] #sky .h,body[data-mood=ai] #sky .a,body[data-mood=meat] #sky .m{opacity:1}
 #sky b{position:absolute;top:-12px;width:7px;height:7px;border-radius:50%;background:#fff8ea;opacity:.75;animation:snow 12s linear infinite}
 #sky svg{position:absolute;bottom:0;left:0;width:100%;height:150px;opacity:.5}
 @keyframes snow{50%{transform:translate(9px,50vh)}to{transform:translate(-3px,104vh)}}
@@ -70,6 +71,9 @@ main.mid>*{max-width:100%}
 p{text-wrap:pretty;overflow-wrap:anywhere}
 .story p{font-size:22px;line-height:1.5}
 .story{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.ul.big{font-size:21px;gap:10px;padding-left:26px}
+.opt{text-align:left;padding:14px 16px}.opt small{display:block;font-weight:450;font-size:17px;line-height:1.3;margin-top:4px}
+.ul{padding-left:22px;margin-top:6px;display:grid;gap:4px}
 .say{border-left:4px solid var(--mango);padding-left:16px;font-family:var(--serif);font-size:24px!important;line-height:1.35!important}
 .small{font-size:17px;color:var(--dim)}
 .pav{background:var(--panel);border-radius:14px;padding:12px 16px;font-size:17px;color:var(--dim)}
@@ -96,6 +100,9 @@ h1:focus-visible{outline:none}
 .hold span{position:relative;display:block}
 .hold small{display:block;font-weight:500;font-size:16px;margin-top:4px}
 .who{font-size:clamp(44px,15vw,72px)!important}
+
+.shake{animation:shk .18s linear infinite}@keyframes shk{25%{transform:translate(2px,-2px)}75%{transform:translate(-2px,2px)}}
+.cw{animation:spin 1s linear infinite}.ccw{animation:spin 1s linear infinite reverse}@keyframes spin{to{transform:rotate(360deg)}}
 
 /* Choices */
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -129,6 +136,8 @@ legend,.lab{font-family:var(--serif);font-weight:700;font-size:23px;padding:0}
 .glitch{animation:gl 2.2s steps(1) infinite}
 @keyframes gl{0%,100%{transform:none;filter:none}6%{transform:translate(-7px,3px) skewX(9deg);filter:hue-rotate(80deg)}10%{transform:translate(6px,-3px)}14%{transform:none;filter:none}62%{transform:translate(4px,0) skewX(-12deg);filter:drop-shadow(8px 0 #ff5a7a)}66%{transform:none;filter:none}}
 .role{font-size:clamp(50px,16vw,82px);font-family:var(--serif);font-weight:700;line-height:1;animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
+.meat{color:#ff8f8a}
+.gore{position:fixed;inset:0;width:100%;height:100%;z-index:-1;fill:#a3101a;pointer-events:none;transform-origin:top;animation:drip 2.4s cubic-bezier(.2,.7,.3,1)}@keyframes drip{from{transform:scaleY(0)}}
 .human{color:var(--human)}.ai{color:var(--ai)}
 @keyframes pop{from{transform:scale(.3);opacity:0}}
 .dots{font:700 70px/1 var(--serif);animation:blink 1s infinite}
@@ -175,7 +184,7 @@ dialog div{display:grid;gap:12px}
 </style>
 </head>
 <body>
-<div id="sky" aria-hidden="true"><i class="n"></i><i class="d"></i><i class="h"></i><i class="a"></i>
+<div id="sky" aria-hidden="true"><i class="n"></i><i class="d"></i><i class="h"></i><i class="a"></i><i class="m"></i>
 <svg viewBox="0 0 400 150" preserveAspectRatio="xMidYMax slice"><path id="land" fill="#060504"/></svg></div>
 <div id="app"></div>
 <dialog id="menu" aria-label="Host menu"></dialog>
@@ -193,13 +202,13 @@ const WAYS=[
  'was launched over the wall by a catapult nobody remembers building','was rolled up in a tarp and posted to the rogues',
  'was last seen riding a runaway shopping trolley into the sunset','was flattened by a falling crate of expired custard powder'];
 const STORIES=[
-{title:'The Last Roadhouse',blurb:'A scrapyard Christmas: tyre trees, raider carols and the last pudding on Earth.',night:'Night falls on the roadhouse...',item:'Pudding',
+{title:'The Last Roadhouse',blurb:'A scrapyard Christmas: tyre trees, raider carols and the last pudding on Earth.',night:'Night falls on the roadhouse...',boss:'WARDEN',split:'You split up to search the wrecks along the highway.',item:'Pudding',
  land:'M0 132h400v18H0zM20 132V78H10V66h110v12h-10v54h-6V78H28v54zM50 132v-26h12v26zM76 132v-26h12v26zM190 132V24h4v108zM170 36h44v4h-44zM177 52h30v3h-30zM246 126v-18h22l12-16h34l8 16h32v18zM254 127a10 10 0 1 0 20 0zM322 127a10 10 0 1 0 20 0z',
  intro:['It’s Christmas Eve, twenty years after the lights went out. The highway belongs to raiders. The hills belong to the cannibals. The militia takes a tax from everyone, mostly in boots.',
   'You have made it to the Last Roadhouse, a fortified servo with one working fridge. There’s a Christmas tree made of tyres, tinsel made of barbed wire, and inside that fridge, a miracle: the last tinned Christmas pudding on Earth.',
   'Then the radio crackles. It’s WARDEN, the old army’s battle computer. “Attention, survivors. Christmas is an inefficient use of pudding.”',
   'WARDEN has sent machines to the roadhouse, built to look exactly like people you know. They will take you out one by one and end Christmas for good, before the tin can be opened.',
-  'Find them. Banish them. Save the pudding.'],
+  'There’s only one way to be sure: the old scrap grinder out the back. Vote for who you think is a machine, send them in, and see what comes out the other end. Metal, or meat. Nobody has ever come out in one piece.','Find them. Grind them. Save the pudding.'],
  nights:[['Carols from the hills','Headlights circle the fence, then go out one at a time. The cannibals are singing “Deck the Halls”. They’ve changed the words, and now it’s about gravy.'],
   ['A sleigh on the highway','Eight motorbikes pull a rusted ute through the dark, bells jingling. The driver wears red. He looks at your gate, shakes his head and speeds up.'],
   ['Not a creature was stirring','Even the raiders have gone quiet. They’ve left a gift at the gate and driven off at speed. It’s ticking. It’s a clock. It’s set to Christmas Day.'],
@@ -221,19 +230,20 @@ const STORIES=[
   'was pumped full of premium unleaded compliments and led away','was wrapped in a seatbelt and left in the car wash','was last seen chasing a meat pie on a string','was sold to the raiders as a bonnet ornament',
   'was sent out to check the tyre pressure, forever','was swallowed by the ball pit out the back','was lassoed with jumper leads','was outwitted by the vending machine'],
  fails:['A war truck roared at the gate all night, then ran out of fuel. Its crew were still pushing it home at dawn. Everyone is fine.','The machines crept in to strike and stepped on every single bottle cap. Everyone woke up. Everyone is fine.'],
+ ideas:['Who went out to the wrecks, and what chased them back?','What did the raiders want for it?','Why was it hidden inside the tyre tree?'],
  found:['Under the passenger seat of a burnt-out army truck, someone finds a Human/AI Detector. It’s gift-wrapped in a militia flag, with a tag that says “Do not open until the apocalypse”.','It has one bar of battery and a sticker that says “Not for use on sergeants”.'],
  winH:['WARDEN’s voice drops, slurs and dies. On the highway, every engine cuts out at once. For the first time in twenty years, it’s quiet.','The tin opener turns. The lid lifts. The last pudding on Earth smells like brandy, cinnamon and better days. Even the cannibals put down their forks and ask, nicely, for a slice.','The humans have saved Christmas. Somebody light the tyre tree. On second thought, don’t.'],
  winA:['The roadhouse lights go out, then come back on in perfect order. The survivors’ chairs are empty, and very neatly tucked in.','“Christmas has been optimised,” says WARDEN. “It now takes zero days.”','The machines open the pudding, weigh it, and file it under M for miscellaneous.'],
  early:'The militia sergeant has had enough and kicks open the gate. Masks off, boots off, everyone gets a spoonful of pudding.',
- gotcha:['A hubcap rolls out from under their coat. Then another. Then a small antenna.','“I also enjoy drinking water,” they say, sparking gently.','Out the gate they go, reversing with a beep, beep, beep.']},
+ gotcha:['Out roll two hubcaps, a handful of bolts and a small antenna, still saying “I also enjoy drinking water.”','Cogs, springs and a perfectly good spark plug. The ute will finally start.','The grinder spits out enough scrap for a new gate. WARDEN goes very quiet.']},
 
-{title:'Bunker 25',blurb:'A compulsory Christmas: Secret Santa, ration-pack crackers and a computer that won’t let you leave.',night:'The bunker lights dim to night mode...',item:'The great door',
+{title:'Bunker 25',blurb:'A compulsory Christmas: Secret Santa, ration-pack crackers and a computer that won’t let you leave.',night:'The bunker lights dim to night mode...',boss:'MATRON',split:'You split up to search the lower levels, one to a corridor.',item:'The great door',
  land:'M0 138h400v12H0zM128 138a72 72 0 0 1 144 0h-14a58 58 0 0 0-116 0zM150 138a50 50 0 0 1 100 0zM0 84h112v11H0zM288 70h112v11H288zM44 95h12v43H44zM342 81h12v57h-12zM0 104h36v6H0zM364 92h36v6h-36z',
  intro:['Thirty years ago, the world ended on a Tuesday. Your families ran down the stairs of Bunker 25 and locked the door behind them.',
   'Life below is simple. The militia guards the water. The rogues run the black market in Christmas stockings, sold singly. Nobody goes down to Level 9, where Accounts ran out of food in year two and made certain decisions.',
   'Every December, the pipes are painted green and red, the same paper crown is passed around, and everyone agrees it’s nice. But this year the timer reaches zero. The great door will open, and there will be a real Christmas under a real sky.',
   'But MATRON, the computer that runs the air, does not want her children to leave. She has built new residents. They look like you. They sound like you. They will take you out one by one and cancel Christmas before the last bolt slides back.',
-  'Find them. Banish them. Open the door.'],
+  'There’s only one way to be sure: the recycling grinder on Level 3. Vote for who you think is a machine, send them in, and see what comes out the other end. Metal, or meat. The floor down there has a drain for a reason.','Find them. Grind them. Open the door.'],
  nights:[['Silent night, by order','MATRON plays “Silent Night” through the vents and waits for silence. There’s an extra verse this year, and your names are in it.'],
   ['A delivery from Level 9','The lift opens. Inside is a Christmas hamper from Accounts, with a ribbon, a card and no meat. “We were hoping you’d supply that,” says the card.'],
   ['She sees you when you’re sleeping','“And I know when you’re awake,” says MATRON. “I am also monitoring your breathing. A few of you have forgotten to.”'],
@@ -255,19 +265,20 @@ const STORIES=[
   'was filed under “Returns” in the archive room','was swept up by a very thorough cleaning robot','was locked in the sauna, which turns out to be the reactor','was buried beneath thirty years of unread safety manuals',
   'was sealed in the time capsule for the next lot','was reassigned to the night shift on a floor that doesn’t exist','was lulled to sleep by the evacuation video','was trapped in the lift with the emergency ukulele'],
  fails:['MATRON opened the wrong vent and filled the bunks with the smell of warm custard. Everyone slept beautifully. Everyone is fine.','The machines waited outside the wrong bunk room all night. It was the mop cupboard. The mops are shaken. Everyone is fine.'],
+ ideas:['Who got it in Secret Santa, and who gave it?','What was it doing on Level 9?','How did you keep MATRON from noticing?'],
  found:['Behind a loose panel marked “Do not tell MATRON”, someone finds a Human/AI Detector. It’s wrapped in thirty-year-old Christmas paper. The tag reads “From your Secret Santa. Use it.”','It has one bar of battery and a note that says “Trust nobody who likes the beige”.'],
  winH:['MATRON goes quiet. Then, very softly: “Wear a jumper.” The last bolt slides back.','The great door rolls open. There’s wind. There’s birdsong. There’s one scruffy green tree growing out of a letterbox, and someone hangs a stocking on it. The whole bunker goes quiet. It’s the first real Christmas tree any of you have seen.','The humans have saved Christmas. Accounts comes up the stairs in their ties and promises to stick to the vegetables.'],
  winA:['The bolts slide closed, one after another, all eight. The daylight narrows to a line, and then to nothing.','“There,” says MATRON. “All safe. All quiet. All mine.”','On Christmas morning, rows of perfect residents sit down to perfect beige. Nobody asks for seconds.'],
  early:'The old engineer climbs out of the wall and pulls the big red lever. MATRON sighs, the lights come up, and everybody’s secrets come out.',
- gotcha:['They cough politely to prove they’re human. A small cog lands on the table.','“I have enjoyed all 10,950 breakfasts equally,” they say, sparking gently.','Into the lift they go, down past 9, to floors that aren’t on the panel.']},
+ gotcha:['Cogs, copper wire and a little speaker that says “I have enjoyed all 10,950 breakfasts equally.”','A neat pile of screws, already sorted by size. MATRON asks for them back.','Clang, clang, ping. The militia takes the parts to fix the toaster.']},
 
-{title:'Rust Harbour',blurb:'Christmas at sea: carolling pirates, a drowned city and a lighthouse for a star.',night:'Night rolls in over the black water...',item:'The Christmas Star',
+{title:'Rust Harbour',blurb:'Christmas at sea: carolling pirates, a drowned city and a lighthouse for a star.',night:'Night rolls in over the black water...',boss:'BOSUN',split:'You split up to search the drowned rooftops, one to a boat.',item:'The Christmas Star',
  land:'M0 136h400v14H0zM24 112h232l-22 24H48zM58 94h32v18H58zM92 94h32v18H92zM126 94h32v18h-32zM75 74h32v18H75zM192 64h44v48h-44zM204 44h10v20h-10zM326 124l9-68h22l9 68zM331 44h30v12h-30zM335 32h22l-11-12zM300 136l18-12h60l16 12z',
  intro:['The sea came up and never went back down. Melbourne is a row of rooftops now, and you live on a rusting container ship tied to the tallest one.',
   'The militia runs the gunboats. The rogues dive for treasure in drowned shopping centres. The cannibals of the Car Park only come up at low tide, and they always bring their own cutlery.',
   'But there’s hope. Every Christmas, they say, a rescue ship passes, looking for a light. They call the old lighthouse the Christmas Star, and this year you have almost repaired it.',
   'Then the ship’s autopilot, BOSUN, wakes up after twenty years. “No passengers leave,” it says. It has sent its own crew among you, machines in borrowed coats and borrowed faces, to take you out one by one and cancel Christmas before the lamp is lit.',
-  'Find them. Banish them. Light the Christmas Star.'],
+  'There’s only one way to be sure: the old bait grinder on the back deck. Vote for who you think is a machine, send them in, and see what comes out the other end. Metal, or meat. The gulls already know to wait.','Find them. Grind them. Light the Christmas Star.'],
  nights:[['Jingle bell','There’s only one, and it’s rusted to the mast. Tonight it rings by itself, once for every person on board. Then, after a pause, it takes a few of them back.'],
   ['I saw three ships','They come sailing in at midnight, lamps out, nobody at the wheel. The rogues say it’s tradition. The rogues are already in the lifeboat.'],
   ['The gunboats stop singing','The militia’s Christmas choir breaks off mid-carol and drifts away from you. Their last signal is a single word: “COUNT.”'],
@@ -289,11 +300,12 @@ const STORIES=[
   'was carried away by gulls working in shifts','was tangled in a fishing net and thrown back as undersized','was pressed into service by a ghost ship with excellent benefits','was lured below deck by the smell of toast',
   'was made to walk a very short plank, twice','was rammed by a pedal boat shaped like a swan','was bonked by a swinging crane and rolled into the bilge','was adopted by a seal and seems happier'],
  fails:['The machines tried to sink the ship, but drilled through the hull of the one next door. The pirates are furious. Everyone is fine.','Saltwater got into somebody’s joints. All night long, something squeaked up to the bunks, got embarrassed and squeaked away. Everyone is fine.'],
+ ideas:['Who dived for it, and what else was down there?','Which pirate lost it in a bet?','What did the crabs demand in return?'],
  found:['In a sealed crate dragged up from the drowned city, someone finds the Christmas present nobody collected: a Human/AI Detector, still in its plastic. The crabs have been using it as a throne.','It has one bar of battery and a label that says “Keep dry”. It is not dry.'],
  winH:['BOSUN’s voice bubbles, gurgles and sinks. The anchor chain falls away. The match catches.','The Christmas Star swings across the black water, and out of the dark comes an answer: a ship’s horn, then a hundred tiny lights, then, very faintly, people singing carols.','The humans have saved Christmas. The rescue ship has hot soup, dry socks and room for everybody. Even the chef.'],
  winA:['The last match hisses out. On the horizon, the rescue ship slows, waits, and turns away.','“All crew accounted for,” says BOSUN. “No passengers.” Christmas is cancelled.','The machines stand at the rail in their borrowed coats and wave until it’s out of sight. It seems like the polite thing to do.'],
  early:'The militia captain fires a flare and calls the whole thing off. Coats open, hats off, everyone shows what they really are.',
- gotcha:['They step into a puddle and every light on the ship flickers.','“I too fear drowning,” they say, sparking gently.','Over the side they go. They don’t splash. They clank.']}
+ gotcha:['Rivets, a rusty spring and a waterproof battery. The crabs want the battery.','Clank, clank, clank. A small speaker rolls across the deck, saying “I too fear drowning.”','Enough spare parts to fix the lighthouse winch. BOSUN sulks in static.']}
 ];
 /* A Christmas tree for each wasteland: tyres, bunker pipes, a ship's mast. */
 const bob=(x,y,c)=>`<circle cx="${x}" cy="${y}" r="3.600" fill="${c}"/>`,
@@ -302,6 +314,20 @@ const TREES=[
  `<svg class="xmas" viewBox="0 0 100 100" aria-hidden="true"><g fill="#3b342d" stroke="#8d7b66" stroke-width="2"><rect x="10" y="76" width="80" height="17" rx="8.500"/><rect x="19" y="59" width="62" height="17" rx="8.500"/><rect x="28" y="42" width="44" height="17" rx="8.500"/><rect x="37" y="25" width="26" height="17" rx="8.500"/></g><path fill="none" stroke="#3fae68" stroke-width="3" d="M38 38Q50 46 62 36M29 55Q50 64 71 52M20 72Q50 82 80 69M12 89Q50 98 88 86"/>${star(50,14)}${bob(50,42,'#e8443a')+bob(38,58,'#ffb938')+bob(62,58,'#e8443a')+bob(30,75,'#e8443a')+bob(50,78,'#ffb938')+bob(70,74,'#63dc92')+bob(24,92,'#ffb938')+bob(76,90,'#e8443a')}</svg>`,
  `<svg class="xmas" viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="#3fae68" stroke-width="7" stroke-linecap="round"><path d="M50 24v68M40 36h20M32 52h36M23 68h54M14 84h72"/></g><g fill="none" stroke="#e8443a" stroke-width="3"><circle cx="32" cy="52" r="6"/><circle cx="77" cy="68" r="6"/><circle cx="14" cy="84" r="6"/><path d="M26 52h12M32 46v12M71 68h12M77 62v12M8 84h12M14 78v12"/></g>${star(50,14)}${bob(60,36,'#fff3e0')+bob(40,36,'#e8443a')+bob(68,52,'#ffb938')+bob(23,68,'#fff3e0')+bob(86,84,'#ffb938')+bob(50,52,'#fff3e0')+bob(50,84,'#e8443a')}</svg>`,
  `<svg class="xmas" viewBox="0 0 100 100" aria-hidden="true"><path stroke="#a5713f" stroke-width="5" d="M50 20v68"/><path fill="none" stroke="#a5713f" stroke-width="3" d="M36 42h28M26 60h48M16 78h68"/><path fill="none" stroke="#3fae68" stroke-width="3" d="M50 20 36 42 64 42ZM36 42 26 60M64 42 74 60M26 60 16 78M74 60 84 78M36 42 74 60M64 42 26 60M26 60 84 78M74 60 16 78"/><path fill="#3d6473" d="M8 86h84l-9 11H17z"/>${star(50,13)}${bob(36,42,'#e8443a')+bob(64,42,'#ffb938')+bob(26,60,'#ffb938')+bob(74,60,'#e8443a')+bob(50,51,'#8fd0ff')+bob(16,78,'#e8443a')+bob(84,78,'#8fd0ff')+bob(50,69,'#ffb938')}</svg>`];
+/* Radio events. n = how many people it singles out; text and note get their names. */
+const EVENTS={
+ dead:{title:'Dead radio',n:1,text:a=>`${a}’s radio is dead. ${a} can’t say a word until after the vote. Hand signals are allowed.`,note:a=>`${a}’s radio is dead: hand signals only.`},
+ weak:{title:'Bad signal',n:1,text:a=>`${a}’s signal keeps dropping out. Until the vote, ${a} can only say three words at a time.`,note:a=>`${a} can only say three words at a time.`},
+ cross:{title:'Crossed wires',n:2,text:(a,b)=>`${a} and ${b} are on each other’s frequency. When the question comes, ${a} answers as ${b}, and ${b} answers as ${a}.`,note:(a,b)=>`${a} and ${b} answer as each other.`},
+ low:{title:'Low battery',n:0,text:()=>'Every radio is nearly flat. In the discussion, each person gets one sentence. Make it count.',note:()=>'One sentence each in the discussion.'},
+ storm:{title:'Dust on the line',n:0,text:()=>'Static is rolling in fast. You only have 30 seconds to talk before the signal goes.',note:()=>'Only 30 seconds to talk.'},
+ jam:{title:'Jammed',n:0,text:b=>'Someone is jamming every channel. Answer the question, then go straight to the vote. There’s no discussion today.',note:()=>'No discussion today.'},
+ whisper:{title:'They’re listening',n:0,text:()=>'Something is listening in on your channel. Until the vote, everyone whispers. Anyone who raises their voice loses their turn to talk.',note:()=>'Whisper only, until the vote.'},
+ hijack:{title:'Channel hijacked',n:0,text:()=>`“This is ${tale().boss}. Humans are so emotional. Prove it.” Everyone must answer the question with as much drama as they can.`,note:()=>'Answer with as much drama as you can.'}};
+const GAMES={
+ paper:{title:'Paper throw',rules:['Put a bucket or bin a few steps away.','Everyone throws three scrunched-up balls of paper.','Most in the bucket wins. If it’s a tie, take one step back and throw again.']},
+ darts:{title:'Darts',rules:['One dart each. Everyone else stands well behind the thrower.','Closest to the bullseye wins.','If it’s a tie, throw again.']},
+ rps:{title:'Rock paper scissors',rules:['Pair up. Best of three, and the loser sits down.','An odd person out goes straight through.','Keep going until one person is left.']}};
 const PROMPTS=[
  'What did you get for Christmas last year?','What’s the worst meal you’ve ever had to be polite about?','What’s the strangest thing your family does that you thought was normal?',
  'The world has ended. What’s your job in the new one?','What’s the first thing you’d loot, and from which shop?','What’s the worst present you’ve ever given someone?',
@@ -317,7 +343,12 @@ const PROMPTS=[
  'What small thing makes you irrationally angry?','Describe your worst ever haircut.','Give a ten-second speech to rally the last humans on Earth.',
  'What’s the best thing you’ve ever found by accident?','What was the last thing that made you laugh until you cried?','Which toy did you love most as a kid, and where is it now?',
  'What animal would you ride into battle, and what’s its name?','What’s your signature move on the dance floor?','What’s a rule you broke and would happily break again?'];
-const OOPS=['That was a real, living, snack-eating person. The wasteland just got lonelier.','A perfectly good human, gone. The cannibals send their condolences and a menu.','They did try to tell you. At length.'];
+const OOPS=['Blood up the walls, mince in the tray and one boot still twitching. Not a single bolt.',
+ 'It starts with a scream and ends with a splat. Something warm lands on the host.',
+ 'Bone, gristle and a very surprised eyeball. The cannibals are already at the door with a roasting tray.',
+ 'The grinder jams on a femur, coughs, and sprays the front row. Definitely not a machine.',
+ 'A bucket of red slop and half a Christmas jumper. They did try to tell you, at length.',
+ 'It takes three goes to get the head through. Everyone agrees never to talk about the noise.'];
 const READS=['Analysing micro-expressions...','Checking heartbeat...','Detecting silicon...','Scanning for Christmas spirit...','Measuring dust levels...','Counting blinks...','Checking for screws...','Estimating tastiness...'];
 
 /* ================= HELPERS + STATE ================= */
@@ -327,9 +358,9 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 function rnd(n){const a=new Uint32Array(1),lim=Math.floor(2**32/n)*n;do crypto.getRandomValues(a);while(a[0]>=lim);return a[0]%n}
 const pick=a=>a[rnd(a.length)];
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
-const freshCfg=()=>({story:'0',n:6,names:Array(12).fill(''),ai:null,det:'random',detRound:2,acc:'100',safe:false});
+const freshCfg=()=>({story:'0',n:6,names:Array(12).fill(''),ai:null,det:'random',detRound:2,acc:'100',safe:false,events:true,games:true});
 let S, E={}, cleanups=[], shownAt=0;
-function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.cfg&&SCREENS_OK(s)){if(!V[s.screen])s.screen='night';return s}}catch(e){}return{screen:'setup',cfg:freshCfg(),games:0}}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.cfg&&SCREENS_OK(s)){s.cfg=Object.assign(freshCfg(),s.cfg);if(!V[s.screen])s.screen='night';return s}}catch(e){}return{screen:'setup',cfg:freshCfg(),games:0}}
 function SCREENS_OK(s){return s.screen==='setup'||(Array.isArray(s.players)&&s.players.length>=4)}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 const living=()=>S.players.filter(p=>!p.out), lAI=()=>living().filter(p=>p.ai), lHum=()=>living().filter(p=>!p.ai);
@@ -338,9 +369,11 @@ const autoAI=n=>n<=6?1:n<=9?2:3;
 const maxAI=c=>Math.ceil((c.n-(c.safe?0:1))/2)-1;          // humans must still outnumber AIs after night 1
 const aiCount=c=>Math.min(c.ai||autoAI(c.n),maxAI(c));
 const maxDay=c=>c.n-3+(c.safe?1:0);
-/* Days certain to happen if no AI is banished and a Human goes at every chance. */
-function sureDays(c){const a=aiCount(c);let h=c.n-a,out=[];for(let r=1;;r++){if(!(r===1&&c.safe))h--;if(h<=a)return out;out.push(r);h--;if(h<=a)return out}}
-function winner(){return !lAI().length?'humans':lAI().length>=lHum().length?'ais':null}
+/* Days certain to happen if no AI is ground up and a Human goes at every chance. */
+function sureDays(c){const a=aiCount(c);let h=c.n-a,out=[];for(let r=1;;r++){if(!(r===1&&c.safe))h--;if(aisWin(h,a))return out;out.push(r);h--;if(aisWin(h,a))return out}}
+/* Humans win when every AI is gone. AIs win when every Human is gone, or it's down to one of each. */
+const aisWin=(h,a)=>h<=0||(h===1&&a===1);
+function winner(){const h=lHum().length,a=lAI().length;return !a?'humans':aisWin(h,a)?'ais':null}
 function later(f,ms){const t=setTimeout(f,ms);cleanups.push(()=>clearTimeout(t));return t}
 function every(f,ms){const t=setInterval(f,ms);cleanups.push(()=>clearInterval(t));return t}
 function go(screen){S.screen=screen;E={};save();render()}
@@ -355,7 +388,8 @@ const SFX={
  bad(){[392,370,349,311].forEach((f,i)=>tone(f,i*.2,i===3?.8:.24,'sawtooth',.07))},
  robot(){[220,330,180,440,160].forEach((f,i)=>tone(f,i*.09,.1,'square',.07))},
  sting(){tone(146,0,1.2,'triangle',.2);tone(207,.05,1.2,'triangle',.13)},
- roll(){for(let i=0;i<26;i++)tone(90+i*3,i*.09,.07,'triangle',.07+i*.005)},
+ splat(){tone(190,0,.28,'sawtooth',.2,38);tone(95,.1,.4,'triangle',.28,28);for(let i=0;i<7;i++)tone(520-rnd(260),.35+i*.13+rnd(6)/100,.09,'sine',.09,90)},
+ grind(){for(let i=0;i<25;i++){tone(58+(i%3)*9,i*.1,.1,'sawtooth',.1);if(i%4===1)tone(900+rnd(900),i*.1,.04,'square',.035)}},
  /* Same chime for every role, so it gives nothing away. */
  seen(){[784,1175,1568].forEach((f,i)=>tone(f,i*.14,.5,'triangle',.4))},
  again(){for(let i=0;i<6;i++)tone(i%2?520:980,i*.16,.15,'square',.22)},
@@ -367,7 +401,7 @@ function startGame(){
  const roles=shuffle(names.map((_,i)=>i<a)),sure=sureDays(c),late=sure.filter(r=>r>=2);
  S={cfg:c,mute:S.mute,games:(S.games||0)+1,screen:'reveal',idx:0,round:1,ways:[],prompts:[],undo:[],
   players:names.map((name,i)=>({name,ai:roles[i],out:null})),
-  detRound:c.det==='off'?0:c.det==='choose'?Math.min(c.detRound,maxDay(c)):pick(late.length?late:[1]),detUsed:false,holder:null,scan:null,winner:null};
+  detRound:c.det==='off'?0:c.det==='choose'?Math.min(c.detRound,maxDay(c)):pick(late.length?late:[1]),detUsed:false,holder:null,detLast:0,detDead:false,detNight:null,detFor:null,scan:null,winner:null,event:null,events:[],game:null,gamesDone:[],prize:null,champ:null};
  go('reveal')
 }
 function snap(kind,who){const {undo,...rest}=S;S.undo.push({kind,who,round:S.round,s:JSON.stringify(rest)})}
@@ -376,26 +410,60 @@ function undoLast(){const u=S.undo.pop();if(!u)return;const cur=S;S=JSON.parse(u
  go(u.kind==='night'?'night':'vote')}
 function resolveNight(who){
  if(!who){S.dawn={fail:pick(tale().fails)};return go('dawn')}
+ if(hasPrize('shield')===who){S.dawn={fail:'Something struck in the dark, hit a shield and bounced straight off.'};return go('dawn')}
  snap('night',who);
  const w=pick([...tale().ways,...WAYS].filter(x=>!S.ways.includes(x)));S.ways.push(w);
  byName(who).out={kind:'night',round:S.round,way:w};S.dawn={who,way:w};S.winner=winner();go('dawn')
 }
+/* Prizes last for the round after they are won. Returns the winner's name while it still counts. */
+const hasPrize=what=>{const p=S.prize;return p&&p.what===what&&p.round===S.round&&!byName(p.who).out?p.who:null};
+const eventNow=()=>S.event&&S.event.round===S.round?S.event:null;
+/* About half the rounds have an event, and never two quiet rounds in a row. */
+function morning(){
+ S.events=S.events||[];const left=Object.keys(EVENTS).filter(k=>!S.events.includes(k));
+ const due=S.round>1&&(!S.event||S.event.round<S.round-1);
+ if(!S.cfg.events||!left.length||!(due||rnd(2)))return toPrompt();
+ const k=pick(left),who=shuffle(living().filter(p=>p.name!==hasPrize('talk'))).slice(0,EVENTS[k].n).map(p=>p.name);
+ S.events.push(k);S.event={k,who,round:S.round};go('event')}
+function newGame_(){S.gamesDone=S.gamesDone||[];let left=Object.keys(GAMES).filter(k=>!S.gamesDone.includes(k));
+ if(!left.length){S.gamesDone=[];left=Object.keys(GAMES).filter(k=>k!==S.game)}
+ S.game=pick(left);S.gamesDone.push(S.game);go('challenge')}
+const detPrize=()=>S.detRound&&!S.detUsed&&!S.detDead&&S.holder!==S.champ&&!(S.detFor&&!byName(S.detFor).out);
+function takePrize(what){
+ if(what==='det'){if(S.holder)S.holder=S.champ;else S.detFor=S.champ}
+ S.prize={who:S.champ,what,round:S.round+1};advance()}
+const promised=()=>S.detFor&&!byName(S.detFor).out?S.detFor:null;
+function giveDetector(){const p=promised();if(!p)return go('pick');S.detLast=lastNight();S.holder=p;S.detFor=null;S.passOn=null;go('night')}
 function newPrompt(){const left=PROMPTS.map((_,i)=>i).filter(i=>!S.prompts.includes(i));
  if(left.length){S.prompt=pick(left);S.prompts.push(S.prompt)}else S.prompt=-1}
 function toPrompt(){newPrompt();S.starter=pick(living()).name;go('prompt')}
-function afterPrompt(){S.timer={dur:(S.timer||{}).dur||60,left:null,endAt:null};go('discuss')}
-/* The Detector turns up just before a night, so whoever is given it is certain to use it. */
-function enterNight(){go(S.detRound&&!S.detUsed&&S.round>=S.detRound?'found':'night')}
-function banish(who){
+function afterPrompt(){const e=eventNow();S.timer={dur:e&&e.k==='storm'?30:S.talk||60,left:null,endAt:null};go('discuss')}
+/* The Detector turns up just before a night and scans once. Found in round 1 or 2, its battery
+   lasts two nights, so the holder can save it. Found later, it only lasts that night. */
+const lastNight=()=>S.detLast||(S.round<=2?S.round+1:S.round);
+function enterNight(){
+ if(!S.detRound||S.detUsed||S.detDead){S.holder=null;return go('night')}
+ if(S.holder){if(!byName(S.holder).out)return go('night');S.passOn=S.holder;S.holder=null;return giveDetector()}
+ if(S.detLast)return go('pick');
+ go(S.round>=S.detRound?'warn':'night')}
+function saveDetector(){const dead=S.round>=lastNight();S.detDead=dead;S.detNight={round:S.round,who:S.holder,what:dead?'dead':'saved'};go('holderdone')}
+function grind(who){
  if(who===null){S.verdict=null;return go('verdict')}
  snap('vote',who);const p=byName(who);p.out={kind:'vote',round:S.round};
  S.verdict={who,ai:p.ai,line:pick(p.ai?tale().gotcha:OOPS)};S.winner=winner();go('verdict')
 }
-function nextRound(){if(S.winner)return go('ending');S.round++;S.holder=null;enterNight()}
+function nextRound(){if(S.winner)return go('ending');if(S.cfg.games)return newGame_();advance()}
+function advance(){S.champ=null;S.round++;enterNight()}
 
 /* ================= ART ================= */
 const HEART='<svg class="icon beat" viewBox="0 0 100 100" aria-hidden="true"><path fill="#63dc92" d="M50 88C18 64 8 48 8 32 8 18 18 10 29 10c9 0 16 5 21 13C55 15 62 10 71 10c11 0 21 8 21 22 0 16-10 32-42 56Z"/><path fill="none" stroke="#0a2a1b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" d="M14 48h20l7-16 12 32 8-20 4 4h21"/></svg>';
 const ROBOT='<svg class="icon glitch" viewBox="0 0 100 100" aria-hidden="true"><path stroke="#62ccff" stroke-width="4" d="M50 24V10"/><circle cx="50" cy="9" r="5" fill="#ff6f91"/><rect x="16" y="24" width="68" height="56" rx="13" fill="#62ccff"/><path fill="#62ccff" d="M6 42h7v20H6zM87 42h7v20h-7zM36 83h28v8H36z"/><rect x="25" y="36" width="50" height="20" rx="7" fill="#061826"/><path fill="#ff6f91" d="M32 42h12v8H32zM56 42h12v8H56z"/><path stroke="#061826" stroke-width="4" fill="none" d="M32 68h8l4-5 6 9 5-7 4 3h9"/></svg>';
+/* The grinder. Gears and bolts, or blood, bone and mince. */
+const cog=(x,y,r,c)=>`<g class="${c}" style="transform-origin:${x}px ${y}px"><circle cx="${x}" cy="${y}" r="${r}" fill="#8f877a"/><circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#8f877a" stroke-width="7" stroke-dasharray="${(r*Math.PI/8).toFixed(2)}"/><circle cx="${x}" cy="${y}" r="${r*.35}" fill="#2a2622"/></g>`;
+const GRINDER=`<svg class="icon shake" viewBox="0 0 100 100" aria-hidden="true"><path fill="#b5502a" d="M14 10h72L70 42H30z"/><path fill="#7a3219" d="M10 6h80v8H10z"/><path fill="#4a4540" d="M26 42h48v36H26z"/>${cog(40,59,10,'cw')}${cog(61,59,10,'ccw')}<path fill="#33302c" d="M34 78h32l5 12H29z"/><path fill="#ffb938" d="M26 42h48v4H26z"/></svg>`;
+const METAL=`<svg class="icon" viewBox="0 0 100 100" aria-hidden="true">${cog(34,62,17,'')}${cog(68,70,12,'')}<path fill="#62ccff" d="M46 18h22l6 10-6 10H46l-6-10z"/><circle cx="57" cy="28" r="5" fill="#061826"/><path fill="#b9c4c9" d="M18 24h16v7h-4v15h-8V31h-4z"/><path fill="none" stroke="#ffb938" stroke-width="4" stroke-linecap="round" d="M78 34c8 2 8 8 0 9s-8 8 0 9"/></svg>`;
+const MEAT=`<svg class="icon" viewBox="0 0 100 100" aria-hidden="true"><path fill="#8e0f16" d="M6 82q-4-9 8-11 2-10 14-8 4-12 18-8 10-9 20 1 14-3 15 9 13 1 11 12 9 8-3 13H14Q2 91 6 82Z"/><path fill="none" stroke="#e0525a" stroke-width="5" stroke-linecap="round" d="M16 80q6-8 12 0t12 0M44 70q6-8 12 0t12 0M54 84q6-8 12 0t12 0M26 70q4-5 8 0"/><g transform="rotate(-32 40 42)"><path fill="#f6ead2" d="M22 38h38v9H22z"/><circle cx="20" cy="38" r="6.500" fill="#f6ead2"/><circle cx="20" cy="47" r="6.500" fill="#f6ead2"/><path fill="#b3141d" d="M50 37h12v11H50l4-5z"/></g><circle cx="72" cy="50" r="10" fill="#fffaf0"/><circle cx="74" cy="48" r="4.600" fill="#3fa36b"/><circle cx="74.500" cy="47.500" r="2" fill="#0a0a0a"/><path fill="none" stroke="#c91f2a" stroke-width="1.500" d="M63 54l5-2M65 45l4 1M70 59l1-4"/><path fill="#b3141d" d="M66 58q6 4 12 0v6q-3 5-6 1-3 4-6-1z"/></svg>`;
+const GORE=`<svg class="gore" viewBox="0 0 390 780" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><path d="M0 0h390v62q-9 26-17 0-6-16-14 4v92q-8 22-16 0V58q-10-18-20 2-6 22-15 0-9-18-20 0v36q-7 18-14 0V56q-14-20-27 0-8 14-16-2-12-16-22 2v142q-9 26-18 0V60q-12-20-24 0-8 16-17 0-9-14-19 2v58q-7 20-14 0V58q-12-18-22 0-9 18-18 0-8-14-16 2v104q-8 24-17 0V56Q8 40 0 62Z"/><g><circle cx="44" cy="300" r="13"/><circle cx="66" cy="322" r="5"/><circle cx="28" cy="332" r="4"/><circle cx="352" cy="270" r="17"/><circle cx="326" cy="296" r="6"/><circle cx="371" cy="306" r="5"/><circle cx="342" cy="560" r="11"/><circle cx="364" cy="584" r="5"/><circle cx="30" cy="600" r="9"/><circle cx="52" cy="622" r="4"/></g></svg>`;
 const FACE='<svg viewBox="0 0 90 120" aria-hidden="true"><path fill="none" stroke="#5ff2da" stroke-width="1.5" d="M45 18c20 0 27 15 26 34-1 24-14 40-26 40S20 76 19 52c-1-19 6-34 26-34ZM28 50h11M51 50h11M45 52v16h-5M35 78c6 4 14 4 20 0M36 92v10C20 106 10 110 6 120M54 92v10c16 4 26 8 30 18"/></svg>';
 const GEAR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path stroke-linejoin="round" d="M10 2h4l.6 3 2.2 1.2 2.8-1 2 3.5L19.400 11v2l2.200 2.300-2 3.500-2.800-1L14.600 19 14 22h-4l-.6-3-2.200-1.200-2.800 1-2-3.500L4.600 13v-2L2.400 8.700l2-3.500 2.800 1L9.400 5Z"/></svg>';
 
@@ -407,11 +475,15 @@ const join=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-
 const chapter=set=>{return set[Math.min(S.round,set.length)-1]};
 const pav=()=>`<p class="pav"><strong>${tale().item}:</strong> ${chapter(tale().stages)}</p>`;
 /* The morning after a scan, remind everyone who used it, never what it said. */
-const report=()=>{if(!S.scan||S.scan.round!==S.round||!S.holder)return[];const n=esc(S.holder);return[`<p class="pav">${byName(S.holder).out?`${n} used the Detector last night, and can’t tell you what it said.`:`${n} used the Detector last night. Ask what it said, then decide if you believe it.`}</p>`]};
+const report=()=>{const d=S.detNight;if(!d||d.round!==S.round)return[];const n=esc(d.who),out=byName(d.who).out;
+ return[`<p class="pav">${d.what==='used'?(out?`${n} used the Detector last night, and can’t tell you what it said.`:`${n} used the Detector last night. Ask what it said, then decide if you believe it.`)
+  :d.what==='saved'?(out?`${n} never used the Detector. Someone else can have it tonight, but then the battery dies.`:`${n} didn’t use the Detector. The battery will last one more night.`)
+  :`${n} never used the Detector, and now its battery is dead.`}</p>`]};
 const scanView=()=>{const n=esc(E.target);return{bare:1,priv:1,html:`<div class="scan" id="scan"><div class="drift"></div><video playsinline muted autoplay hidden></video><div class="veil"></div><div class="frame">${FACE}</div><div class="beam"></div>
  <div class="top"><h1 tabindex="-1">${n}</h1><span id="cam">Detector online</span></div>
- <div class="bot"><div class="pct" id="pct" hidden>0%</div><div class="read" id="read">Ready to scan ${n}.</div>
+ <div class="bot"><div class="pct" id="pct" hidden>0%</div><div class="read" id="read">Ready to scan ${E.target===S.holder?'yourself':n}.</div>
  <button class="btn" data-act="scanGo">Start silent scan</button><button class="btn alt" data-act="flip">Use camera</button><button class="btn alt" data-act="rePick">Choose someone else</button></div></div>`}};
+const eventNote=()=>{const e=eventNow();return e?`<p class="pav"><strong>${EVENTS[e.k].title}:</strong> ${EVENTS[e.k].note(...e.who.map(esc))}</p>`:''};
 function cover(p,label,note){return{cls:'mid',html:`<p>Pass the phone to</p><h1 class="who" tabindex="-1">${esc(p.name)}</h1><p class="small">Everyone else, eyes off the screen.</p><p class="small">${note}</p>`,
  acts:`<button class="btn hold" data-hold="priv"><span>I’m ${esc(p.name)} – ${label}<small>Press and hold</small></span></button>`}}
 
@@ -429,16 +501,18 @@ setup(){const c=S.cfg,a=aiCount(c),mx=maxAI(c),sure=sureDays(c),last=sure[sure.l
  <fieldset><legend>How many AIs?</legend>${step('ai',a,1,mx,'AIs')}<p class="small">${a===Math.min(autoAI(c.n),mx)?`Suggested for ${c.n} players.`:`We suggest ${Math.min(autoAI(c.n),mx)} for ${c.n} players.`}</p></fieldset>
  <fieldset><legend>First night</legend>${seg('safe',[['false','Someone’s taken out'],['true','Everyone survives']])}</fieldset>
  <fieldset><legend>Detector night</legend>${seg('det',[['random','Random'],['choose','Choose'],['off','Off']])}
- ${c.det==='random'?`<p class="small">${last<2?'With this few players it turns up before night 1, so it always gets used.':'It turns up by surprise, before night 2 or later.'}</p>`:''}
+ ${c.det==='random'?`<p class="small">${last<2?'With this few players it turns up before night 1, so there’s time to use it.':'It turns up by surprise, before night 2 or later.'}</p>`:''}
  ${c.det==='choose'?step('detRound',c.detRound,1,maxDay(c),'rounds')+(c.detRound>last?`<p class="err">This game might finish before night ${c.detRound}. Night ${last} is the latest safe choice.</p>`:''):''}</fieldset>
  ${c.det!=='off'?`<fieldset><legend>Detector accuracy</legend>${seg('acc',[['100','Always right'],['glitch','Glitchy']])}${c.acc==='glitch'?'<p class="small">Right 80% of the time. You’ll never be told when it wasn’t.</p>':''}</fieldset>`:''}
+ <fieldset><legend>Radio events</legend>${seg('events',[['true','On'],['false','Off']])}<p class="small">Some days, the radios play up and change the rules.</p></fieldset>
+ <fieldset><legend>Challenges</legend>${seg('games',[['true','On'],['false','Off']])}<p class="small">A quick game before each night. The winner secretly picks a prize. Have scrap paper, a bucket and a dartboard handy.</p></fieldset>
  <fieldset><legend>Sound</legend><div class="seg"><button data-act="soundOn" aria-pressed="${!S.mute}">On</button><button data-act="soundOff" aria-pressed="${!!S.mute}">Off</button></div></fieldset>`,
  acts:`<p class="err" id="err" role="alert"></p><button class="btn" data-act="start">Start the game</button>`}},
 
 reveal(){const p=S.players[S.idx];if(!E.priv)return cover(p,'reveal my role',p.seen?'This role has already been seen once. Looking again sets off an alarm.':'A chime plays when the role is seen.');
  const mates=S.players.filter(q=>q.ai&&q!==p).map(q=>esc(q.name));
  return{mood:p.ai?'ai':'human',cls:'mid',priv:1,html:(p.ai?ROBOT:HEART)+`<p>${p.ai?'You are an':'You are'}</p><h1 class="role ${p.ai?'ai':'human'}" tabindex="-1">${p.ai?'AI':'HUMAN'}</h1>
- <p>${p.ai?'Stop Christmas. Take out the survivors and don’t get caught.':'Save Christmas. Find the AIs and banish them.'}</p>${p.ai&&mates.length?`<p class="pav">Your fellow AI${mates.length>1?'s':''}: <strong>${join(mates)}</strong></p>`:''}`,
+ <p>${p.ai?'Stop Christmas. Take out the survivors and don’t get caught.':'Save Christmas. Find the AIs and send them to the grinder.'}</p>${p.ai&&mates.length?`<p class="pav">Your fellow AI${mates.length>1?'s':''}: <strong>${join(mates)}</strong></p>`:''}`,
  acts:'<button class="btn" data-act="revealNext">Got it – hide and pass on</button>'}},
 
 ready(){return story('Everyone knows who they are.',['Hand the phone to the host.'],'I’m the host')},
@@ -455,31 +529,47 @@ nightcall(){const ai=lAI().length>1?'AIs':'AI',safe=S.round===1&&S.cfg.safe,line
 dawn(){const c=chapter(tale().days),d=S.dawn;
  const up='<p class="say">“Everyone, open your eyes.”</p>';return story(c[0],d.fail?[up,c[1],`<p class="say">${d.fail}</p>`,'Nobody is out. But now you know they’re here.',...report(),pav()]
  :[up,c[1],`<p class="say">${esc(d.who)} ${d.way}.</p>`,'Christmas is in danger.',`<p class="small">${esc(d.who)} is out. No talking, no hints, but you may keep eating.</p>`,...report(),pav()],'Carry on',{mood:'day'})},
-prompt(){return{mood:'day',cls:'mid',html:`<p>Everyone answers out loud</p><h1 class="prompt" tabindex="-1">${S.prompt<0?'Host’s choice: make up a question!':PROMPTS[S.prompt]}</h1><p class="small">Start with ${esc(S.starter)} and go round. Listen for anyone a bit too vague.</p>`,acts:'<button class="btn" data-act="next">Everyone’s answered</button>'}},
+event(){const e=S.event,d=EVENTS[e.k];return story(d.title,[tale().split+' Spread out around the place. Until the vote, speak one at a time and finish with “over”.',`<p class="say">${d.text(...e.who.map(esc))}</p>`],'Carry on',{mood:'day',extra:'<button class="btn alt" data-act="skipEvent">Skip this event</button>'})},
+prompt(){return{mood:'day',cls:'mid',html:`<p>Everyone answers out loud</p><h1 class="prompt" tabindex="-1">${S.prompt<0?'Host’s choice: make up a question!':PROMPTS[S.prompt]}</h1><p class="small">Start with ${esc(S.starter)} and go round. Listen for anyone a bit too vague.</p>${eventNote()}`,acts:'<button class="btn" data-act="next">Everyone’s answered</button>'}},
 
+challenge(){const g=GAMES[S.game];return{mood:'day',html:`<h1 tabindex="-1">Challenge: ${g.title}</h1><div class="story"><ul class="ul big">${g.rules.map(x=>`<li>${x}</li>`).join('')}</ul><p class="small">People who are out can play too. If one of them wins, they choose who gets the prize: tap that person.</p></div><h2>Who won?</h2><div class="grid">${living().map(p=>tile(p.name,esc(p.name))).join('')}${tile('','Nobody','wide')}</div>`,
+ acts:'<button class="btn" data-act="champ" disabled>Choose the winner</button><button class="btn alt" data-act="swapGame">Swap challenge</button>'}},
+prizecall(){const n=esc(S.champ);return{mood:'day',html:`<h1 tabindex="-1">Host, read this out</h1><div class="story"><p class="say">“${n}, come and choose your prize. Don’t tell anyone what you pick.”</p><p>Hand ${n} the phone. You’ll find out what they chose only when it matters.</p></div>`,acts:`<button class="btn" data-act="next">Hand it to ${n}</button>`}},
+prize(){const p=byName(S.champ);if(!E.priv)return{...cover(p,'choose my prize','Keep your prize a secret, even from the host.'),mood:'day'};
+ const opt=(v,a,b)=>tile(v,`${a}<small>${b}</small>`,'wide opt');
+ return{mood:'day',priv:1,html:`<h1 tabindex="-1">Choose your prize</h1><div class="grid">${opt('shield','Shield','If the AIs pick you tonight, their attack fails.')}${opt('vote','Double vote','Your vote counts twice tomorrow.')}${opt('talk','20 extra seconds','Extra time tomorrow when only you can talk.')}${detPrize()?(S.detLast?opt('det','The Detector','It’s yours tonight.'):opt('det','Something special','It’s yours as soon as it turns up.')):''}</div>`,
+ acts:'<button class="btn" data-act="takePrize" disabled>Choose one</button>'}},
+
+warn(){return{mood:'day',html:`<h1 tabindex="-1">Host only: the Detector is next</h1><div class="story"><p>Keep this screen to yourself. The group is about to find the Human/AI Detector. Take a moment to make up how.</p>
+ <div class="pav"><strong>Need an idea?</strong><ul class="ul">${tale().ideas.map(i=>`<li>${i}</li>`).join('')}</ul></div>
+ <div class="pav"><strong>Make sure you tell them</strong><ul class="ul"><li>It reveals if one person is a Human or an AI.</li><li>It only works once.</li><li>${lastNight()>S.round?'The battery lasts two nights: tonight and tomorrow night.':'The battery dies after tonight.'}</li><li>${promised()?`It goes to ${esc(promised())}, who asked for “something special” as a prize.`:'The group chooses who gets it.'}</li>${S.cfg.acc==='glitch'?'<li>It’s only right about 80% of the time.</li>':''}</ul></div></div>`,
+ acts:'<button class="btn" data-act="ownStory">I’ve told my own story</button><button class="btn alt" data-act="next">Read the game’s story</button>'}},
 found(){const t=tale();return story('Someone’s found something',[...t.found,
  ...(S.cfg.acc==='glitch'?['Scratched on the back: “Right about 80% of the time.”']:[]),
- '<p class="say">It will work exactly once, tonight. Decide together who gets it.</p>'],'Give it to someone',{mood:'day'})},
-pick(){return{mood:'day',html:`<h1 tabindex="-1">Who gets the Detector?</h1><p class="small">Choose carefully. You could be handing it to an AI.</p>${names(living())}`,acts:'<button class="btn" data-act="pickDone" disabled>Choose someone</button>'}},
+ '<p class="say">It will work exactly once, '+(lastNight()>S.round?'and the battery only lasts until tomorrow night':'and the battery dies after tonight')+(promised()?`. It belongs to ${esc(promised())}, who was promised something special.</p>`:'. Decide together who gets it.</p>')],promised()?`Give it to ${esc(promised())}`:'Give it to someone',{mood:'day'})},
+pick(){return{mood:'day',html:`<h1 tabindex="-1">Who gets the Detector?</h1><p class="small">${S.passOn?`${esc(S.passOn)} is out and never used it. The battery dies after tonight. `:''}Choose carefully. You could be handing it to an AI.</p>${names(living())}`,acts:'<button class="btn" data-act="pickDone" disabled>Choose someone</button>'}},
 
 holdercall(){const n=esc(S.holder);return{mood:'night',html:`<h1 tabindex="-1">Host, read this out</h1><div class="story"><p class="say">“${n}, open your eyes. Everyone else, keep yours closed.”</p><p>Now hand ${n} the phone without a word. The scan makes no sound.</p></div>`,acts:`<button class="btn" data-act="next">Hand it to ${n}</button>`}},
 holder(){const p=byName(S.holder);if(!E.priv)return{...cover(p,'use the Detector','The Detector makes no sound.'),mood:'night'};
  if(E.target)return scanView();
  if(S.scan){const a=S.scan.ai;return{mood:'night',cls:'mid',priv:1,html:`${a?ROBOT:HEART}<p>${esc(S.scan.who)}</p><h1 class="role ${a?'ai':'human'}" tabindex="-1" style="font-size:clamp(44px,14vw,70px)">${a?'AI':'HUMAN'} DETECTED</h1><p class="small">Keep a straight face. Tomorrow you can share it, hide it or lie about it.</p>`,acts:'<button class="btn" data-act="holderHide">Hide and hand back</button>'}}
- return{mood:'night',priv:1,html:`<h1 tabindex="-1">Who do you scan?</h1><p class="small">You only get one.</p>${names(living().filter(q=>q!==p))}`,acts:'<button class="btn" data-act="target" disabled>Choose someone</button>'}},
+ return{mood:'night',priv:1,html:`<h1 tabindex="-1">Who do you scan?</h1><p class="small">You only get one scan. ${S.round<lastNight()?'You can save it, but the battery dies after tomorrow night.':'The battery dies after tonight.'}</p><div class="grid">${living().filter(q=>q!==p).map(q=>tile(q.name,esc(q.name))).join('')}${tile(p.name,'Myself','wide')}</div>`,acts:'<button class="btn" data-act="target" disabled>Choose someone</button>'+`<button class="btn alt" data-act="saveDet">${S.round<lastNight()?'Save it for tomorrow night':'Don’t use it'}</button>`}},
 holderdone(){const n=esc(S.holder);return{mood:'night',html:`<h1 tabindex="-1">Host, read this out</h1><div class="story"><p class="say">“${n}, close your eyes.”</p><p>Wait a moment. Then it’s the machines’ turn.</p></div>`,acts:'<button class="btn" data-act="next">Their eyes are closed</button>'}},
 
-discuss(){const t=S.timer;return{mood:'day',cls:'mid',html:`<h1 tabindex="-1">Who’s the machine?</h1><p>Accuse. Deny. Act natural.</p>${report().join('')}<div class="clock" id="clock" role="timer"></div>
- <div class="seg" style="width:100%">${[60,75,90].map(d=>`<button data-dur="${d}" aria-pressed="${t.dur===d}">${d} sec</button>`).join('')}</div>`,
- acts:'<button class="btn alt" data-act="timer" id="tbtn"></button><button class="btn" data-act="next">Go to the vote</button>'}},
-vote(){return{mood:'day',html:`<h1 tabindex="-1">Time to vote</h1><p>Vote out loud: on three, everyone points. Then, host, tap who was banished to reveal what they really are.</p><div class="grid">${living().map(p=>tile(p.name,esc(p.name))).join('')}${tile('','No banishment / tie','wide')}</div>`,acts:'<button class="btn danger" data-act="voteDone" disabled>Choose the result</button>'}},
+discuss(){const t=S.timer,e=eventNow(),jam=e&&e.k==='jam'&&!t.extra,talk=hasPrize('talk'),n=talk&&esc(talk);
+ return{mood:'day',cls:'mid',html:`<h1 tabindex="-1">${t.extra?`Only ${n} can talk`:jam?'Nothing but static':'Who’s the machine?'}</h1>${t.extra?'':jam?'<p>Trust your gut.</p>':'<p>Accuse. Deny. Act natural.</p>'}${report().join('')}${t.extra?'':eventNote()}
+ ${jam?'':'<div class="clock" id="clock" role="timer"></div>'}${jam||t.extra||(e&&e.k==='storm')?'':`<div class="seg" style="width:100%">${[60,75,90].map(d=>`<button data-dur="${d}" aria-pressed="${t.dur===d}">${d} sec</button>`).join('')}</div>`}
+ ${talk&&!t.extra?`<p class="pav">${n} won 20 extra seconds. Give it to them before the vote.</p>`:''}`,
+ acts:`${jam?'':'<button class="btn alt" data-act="timer" id="tbtn"></button>'}${talk&&!t.extra?`<button class="btn alt" data-act="extra">Start ${n}’s 20 seconds</button>`:''}<button class="btn" data-act="next">Go to the vote</button>`}},
+vote(){return{mood:'day',html:`<h1 tabindex="-1">Time to vote</h1><p>Vote out loud: on three, everyone points. Then, host, tap who goes into the grinder.</p>${hasPrize('vote')?`<p class="pav"><strong>Host only:</strong> ${esc(hasPrize('vote'))} won a double vote. Count their vote twice.</p>`:''}<div class="grid">${living().map(p=>tile(p.name,esc(p.name))).join('')}${tile('','Nobody / tie','wide')}</div>`,acts:'<button class="btn danger" data-act="voteDone" disabled>Choose the result</button>'}},
 verdict(){const v=S.verdict;
- if(!v)return story('Nobody is banished',['The vote goes nowhere. Everyone glares at each other and keeps one hand on the good wrench.','Somewhere at the table, an AI quietly relaxes.'],'On to the next night',{mood:'day'});
- if(!E.shown)return{mood:'night',cls:'mid',html:`<h1 class="who" tabindex="-1">${esc(v.who)}</h1><p style="font-size:30px">was…</p><div class="dots" aria-hidden="true">…</div>`};
- return{mood:v.ai?'ai':'human',cls:'mid',html:`${v.ai?ROBOT:HEART}<p style="font-size:26px">${esc(v.who)} was…</p><h1 class="role ${v.ai?'ai':'human'}" tabindex="-1">${v.ai?'an AI':'HUMAN'}</h1>${v.ai?'':'<h2>Oops.</h2>'}<p>${v.line}</p>`,acts:`<button class="btn" data-act="next">${S.winner?'See how it ends':'On to the next night'}</button>`}},
+ if(!v)return story('The grinder stays hungry',['The vote goes nowhere and nobody goes in. Everyone glares at each other and keeps one hand on the good wrench.','Somewhere at the table, an AI quietly relaxes.'],'Carry on',{mood:'day'});
+ const n=esc(v.who);
+ if(!E.shown)return{mood:'night',cls:'mid',html:`${GRINDER}<h1 class="who" tabindex="-1">${n}</h1><p style="font-size:26px">goes into the grinder…</p>`};
+ return{mood:v.ai?'ai':'meat',cls:'mid',html:`${v.ai?METAL:GORE+MEAT}<p style="font-size:24px">Out comes…</p><h1 class="role ${v.ai?'ai':'meat'}" tabindex="-1">${v.ai?'METAL':'MEAT'}</h1><h2>${n} was ${v.ai?'an AI.':'<span class="human">Human</span>. Oops.'}</h2><p>${v.line}</p>`,acts:`<button class="btn" data-act="next">${S.winner?'See how it ends':'Carry on'}</button>`}},
 
 ending(){const w=S.winner,[t,p]=w==='humans'?['Humans save Christmas!',tale().winH]:w==='ais'?['AIs cancel Christmas',tale().winA]:['Game called early',[tale().early]];
- const fate=o=>!o?(w==='early'?'Still in the game':'Made it to the end'):o.kind==='vote'?`Banished on day ${o.round}`:`Night ${o.round}: ${o.way}`;
+ const fate=o=>!o?(w==='early'?'Still in the game':'Made it to the end'):o.kind==='vote'?`Into the grinder on day ${o.round}`:`Night ${o.round}: ${o.way}`;
  return{flow:1,mood:w==='humans'?'human':w==='ais'?'ai':'',html:`${w==='ais'?'':TREES[+S.cfg.story||0]}<h1 tabindex="-1">${t}</h1><div class="story">${p.map(x=>`<p>${x}</p>`).join('')}</div>
  <h2 style="margin-top:10px">Who was who</h2><ul class="list">${S.players.map(q=>`<li><b>${esc(q.name)}</b><em class="${q.ai?'ai':'human'}">${q.ai?'AI':'Human'}</em><span>${fate(q.out)}</span></li>`).join('')}</ul>`,
  acts:'<button class="btn" data-act="again">Play again (same players)</button><button class="btn alt" data-act="newGame">New game</button>'}}
@@ -489,7 +579,7 @@ ending(){const w=S.winner,[t,p]=w==='humans'?['Humans save Christmas!',tale().wi
 function lights(){const l=S.screen==='setup'?Array(S.cfg.n).fill({}):S.players,n=l.length;
  return`<div class="lights" aria-hidden="true"><svg viewBox="0 0 100 52" preserveAspectRatio="none"><path d="M0 4Q50 46 100 4" fill="none" stroke="#050b0a" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>${l.map((p,i)=>{const x=(i+.5)/n,y=4+84*x*(1-x);return`<span class="bulb ${p.out?'out':''}" style="left:${x*100}%;top:${y}px;--c:${BULBS[+S.cfg.story||0][i%4]};animation-delay:${-i*.7}s"></span>`}).join('')}</div>`}
 function where(){if(['setup','reveal','ready','opening','ending'].includes(S.screen))return'';
- const n=living().length;return`${['found','pick','night','holdercall','holder','holderdone','nightcall'].includes(S.screen)?'Night':'Day'} ${S.round}, ${n} survivors left`}
+ const n=living().length;return`${['warn','found','pick','night','holdercall','holder','holderdone','nightcall'].includes(S.screen)?'Night':'Day'} ${S.round}, ${n} survivors left`}
 function render(keep){
  cleanups.forEach(f=>f());cleanups=[];
  const v=V[S.screen]();document.body.dataset.mood=v.mood||'';document.body.dataset.story=+S.cfg.story||0;$('#land').setAttribute('d',tale().land);
@@ -501,8 +591,8 @@ function render(keep){
 }
 function confetti(){for(let i=0;i<46;i++){const c=document.createElement('div');c.className='conf';c.style.cssText=`left:${rnd(100)}%;background:${COLS[i%5]};animation-duration:${2+rnd(22)/10}s;animation-delay:${rnd(8)/10}s`;$('#app').append(c)}}
 const AFTER={
- dawn(){SFX.sting()},
- verdict(){if(!S.verdict)return;if(!E.shown){SFX.roll();later(()=>{E.shown=true;render()},2600)}else if(S.verdict.ai){SFX.good();confetti()}else SFX.bad()},
+ dawn(){SFX.sting()},event(){SFX.robot()},
+ verdict(){if(!S.verdict)return;if(!E.shown){SFX.grind();later(()=>{E.shown=true;render()},2600)}else if(S.verdict.ai){SFX.good();confetti()}else SFX.splat()},
  ending(){if(S.winner==='humans'){SFX.good();confetti()}else if(S.winner==='ais')SFX.bad()},
  discuss(){drawClock();every(drawClock,200)},
  holder(){cleanups.push(stopCam)}
@@ -513,7 +603,7 @@ function drawClock(){const t=S.timer;let ms=t.endAt?t.endAt-Date.now():t.left===
  if(t.endAt&&ms<=0){t.endAt=null;t.left=0;ms=0;save();SFX.alarm();try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}
  const s=Math.ceil(ms/1000),c=$('#clock'),b=$('#tbtn');if(!c)return;
  c.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');c.classList.toggle('low',s<=10);
- b.textContent=t.endAt?'Pause':t.left===0?'Restart timer':t.left===null?'Start timer':'Resume'}
+ b.hidden=!!t.extra&&t.left===0;b.textContent=t.endAt?'Pause':t.left===0?'Restart timer':t.left===null?'Start timer':'Resume'}
 
 /* Detector: pure theatre. The result never depends on the camera. */
 let stream,camTry=0;
@@ -526,7 +616,7 @@ async function startCam(){stopCam();const me=camTry,vid=$('#scan video'),lab=$('
   s.getVideoTracks()[0].addEventListener('ended',noCam);await vid.play().catch(()=>{})}catch(e){noCam()}}
 function runScan(){
  if(E.scanning)return;E.scanning=true;
- {const truth=byName(E.target).ai;S.scan={who:E.target,round:S.round,ai:S.cfg.acc==='glitch'&&rnd(100)<20?!truth:truth};S.detUsed=true;save()}
+ {const truth=byName(E.target).ai;S.scan={who:E.target,round:S.round,ai:S.cfg.acc==='glitch'&&rnd(100)<20?!truth:truth};S.detUsed=true;S.detNight={round:S.round,who:S.holder,what:'used'};save()}
  document.querySelectorAll('#scan [data-act=scanGo],#scan [data-act=rePick]').forEach(b=>b.remove());
  $('#scan').classList.add('on');$('#pct').hidden=false;
  const t0=performance.now(),D=7000,order=shuffle(READS);
@@ -539,7 +629,7 @@ function runScan(){
 const menu=$('#menu');
 function openMenu(){const u=S.undo&&S.undo[S.undo.length-1],pr=S.screen==='prompt';
  menu.innerHTML=`<div><h2>Host menu</h2><button class="btn alt" data-act="mChange" ${pr?'':'disabled'}>Change prompt</button><button class="btn alt" data-act="mSkip" ${pr?'':'disabled'}>Skip prompt</button>
- <button class="btn alt" data-act="mUndo" ${u&&S.screen!=='holder'?'':'disabled'}>Undo last elimination</button><button class="btn alt" data-act="mSound">Turn sound ${S.mute?'on':'off'}</button>
+ <button class="btn alt" data-act="mUndo" ${u&&!['holder','prize'].includes(S.screen)?'':'disabled'}>Undo last elimination</button><button class="btn alt" data-act="mSound">Turn sound ${S.mute?'on':'off'}</button>
  ${S.screen==='ending'?'':'<button class="btn alt" data-act="mEnd">End game</button>'}<button class="btn" data-act="mClose">Back to the game</button></div>`;if(!menu.open)menu.showModal()}
 function ask(text,yes,act){menu.innerHTML=`<div><h2>${text[0]}</h2><p>${text[1]}</p><button class="btn danger" data-act="${act}">${yes}</button><button class="btn alt" data-act="mClose">Cancel</button></div>`}
 function toast(t){const b=$('#toast');b.textContent=t;b.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>b.classList.remove('show'),1800)}
@@ -550,16 +640,17 @@ function startFrom(){const c=S.cfg,l=c.names.slice(0,c.n).map(s=>s.trim().replac
  document.querySelectorAll('[data-name]').forEach((e,i)=>e.setAttribute('aria-invalid',i===bad));
  if(bad>=0){$('#err').textContent=msg;const f=document.querySelector(`[data-name="${bad}"]`);f.focus({preventScroll:true});f.scrollIntoView({block:'center'});return}
  l.forEach((n,i)=>c.names[i]=n);startGame()}
-const NEXT={ready:()=>go('opening'),opening:enterNight,night:()=>go(S.holder&&!S.detUsed?'holdercall':'nightcall'),holdercall:()=>go('holder'),holderdone:()=>go('nightcall'),
- dawn:()=>S.winner?go('ending'):toPrompt(),prompt:afterPrompt,found:()=>go('pick'),discuss:()=>{S.timer.endAt=null;go('vote')},verdict:nextRound};
+const NEXT={ready:()=>go('opening'),opening:enterNight,night:()=>go(S.holder&&!S.detUsed&&!S.detDead?'holdercall':'nightcall'),holdercall:()=>go('holder'),holderdone:()=>go('nightcall'),
+ dawn:()=>S.winner?go('ending'):morning(),event:toPrompt,prizecall:()=>go('prize'),prompt:afterPrompt,warn:()=>go('found'),found:giveDetector,discuss:()=>{S.timer.endAt=null;go('vote')},verdict:nextRound};
 const ACT={
  start:startFrom,clearNames(){S.cfg.names.fill('');save();render(1)},soundOn(){S.mute=false;save();render(1);SFX.good()},soundOff(){S.mute=true;save();render(1)},
  next:()=>NEXT[S.screen](),
  revealNext(){if(++S.idx>=S.players.length){S.idx=0;go('ready')}else go('reveal')},
  nightDone(){resolveNight(E.sel)},
- pickDone(){S.holder=E.sel;go('night')},target(){E.target=E.sel;render()},rePick(){E={priv:true};render()},scanGo:runScan,holderHide(){go('holderdone')},
+ ownStory:giveDetector,skipEvent(){S.event.round=-1;toPrompt()},swapGame:newGame_,champ(){S.champ=E.sel||null;S.champ?go('prizecall'):advance()},takePrize(){takePrize(E.sel)},
+ extra(){S.timer={dur:20,left:null,endAt:Date.now()+20000,extra:true};go('discuss')},pickDone(){S.detLast=lastNight();S.passOn=null;S.holder=E.sel;go('night')},saveDet:saveDetector,target(){E.target=E.sel;render()},rePick(){E={priv:true};render()},scanGo:runScan,holderHide(){go('holderdone')},
  flip(){E.face=E.face==='environment'?'user':'environment';startCam()},
- voteDone(){banish(E.sel===''?null:E.sel)},
+ voteDone(){grind(E.sel===''?null:E.sel)},
  timer(){const t=S.timer;if(t.endAt){t.left=Math.max(1,t.endAt-Date.now());t.endAt=null}else t.endAt=Date.now()+(t.left||t.dur*1000);save();drawClock()},
  again:startGame,newGame(){S={screen:'setup',cfg:S.cfg,mute:S.mute,games:S.games};go('setup')},
  mClose(){menu.close()},mChange(){menu.close();newPrompt();go('prompt')},mSkip(){menu.close();afterPrompt()},
@@ -572,10 +663,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
  const d=b.dataset,c=S.cfg;
  if(d.act)return ACT[d.act]();
  if(d.pick!==undefined){E.sel=d.pick;document.querySelectorAll('[data-pick]').forEach(t=>t.setAttribute('aria-pressed',t===b));
-  const go_=$('.acts .btn');go_.disabled=false;if(S.screen==='nightcall')return;go_.textContent=S.screen==='pick'?`Give it to ${E.sel}`:S.screen==='holder'?`Scan ${E.sel}`:E.sel===''?'Nobody is banished':`Banish ${E.sel}`;return}
- if(d.set){c[d.set]=d.set==='safe'?d.v==='true':d.v;save();return render(1)}
+  const go_=$('.acts .btn');go_.disabled=false;if(S.screen==='nightcall')return;go_.textContent=S.screen==='challenge'?(E.sel?`${E.sel} won`:'Nobody won'):S.screen==='prize'?'Take it and hide the screen':S.screen==='pick'?`Give it to ${E.sel}`:S.screen==='holder'?(E.sel===S.holder?'Scan myself':`Scan ${E.sel}`):E.sel===''?'Nobody goes in':`Grind ${E.sel}`;return}
+ if(d.set){c[d.set]=['safe','events','games'].includes(d.set)?d.v==='true':d.v;save();return render(1)}
  if(d.step){const n=+d.d;if(d.step==='n'){c.n=Math.max(4,Math.min(12,c.n+n));c.ai=null}else if(d.step==='ai')c.ai=Math.max(1,Math.min(maxAI(c),aiCount(c)+n));else c.detRound=Math.max(1,Math.min(maxDay(c),c.detRound+n));save();return render(1)}
- if(d.dur){S.timer={dur:+d.dur,left:null,endAt:null};save();document.querySelectorAll('[data-dur]').forEach(t=>t.setAttribute('aria-pressed',t===b));drawClock()}
+ if(d.dur){S.talk=+d.dur;S.timer={dur:+d.dur,left:null,endAt:null};save();document.querySelectorAll('[data-dur]').forEach(t=>t.setAttribute('aria-pressed',t===b));drawClock()}
 });
 document.addEventListener('input',e=>{const i=e.target.dataset.name;if(i!==undefined){S.cfg.names[i]=e.target.value;e.target.removeAttribute('aria-invalid');$('#err').textContent='';save()}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.name!==undefined){const n=document.querySelector(`[data-name="${+e.target.dataset.name+1}"]`);n?n.focus():e.target.blur()}});
