@@ -1,7 +1,11 @@
-// Offline support. Uses the newest version when online, and the saved copy when
+// Offline support for the home page and every game. Uses the newest version when online, and the saved copy when
 // offline or when the network is too slow to answer.
-const CACHE = 'human-or-ai-v1';
-const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
+const CACHE = 'party-games-v1';
+const FILES = [
+  './', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png',
+  'human-or-ai/', 'human-or-ai/index.html', 'human-or-ai/icon-180.png', 'human-or-ai/icon-192.png',
+  'stop-at-10/', 'stop-at-10/index.html', 'stop-at-10/icon-180.png', 'stop-at-10/icon-192.png'
+];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE)
@@ -11,7 +15,7 @@ self.addEventListener('install', e => {
 
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()
-    .then(keys => Promise.all(keys.filter(k => k.startsWith('human-or-ai-') && k !== CACHE).map(k => caches.delete(k))))
+    .then(keys => Promise.all(keys.filter(k => /^(party-games|human-or-ai|stop-at-10)-/.test(k) && k !== CACHE).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 

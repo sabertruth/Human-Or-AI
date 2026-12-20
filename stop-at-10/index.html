@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Stop at 10</title>
+<meta name="description" content="Count ten seconds in your head. Tap. Closest wins.">
+<meta name="theme-color" content="#2b0716">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Stop at 10">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+/* Green appears nowhere except the timed screen, so it always means "count". */
+:root{--bg:#2b0716;--bg2:#4a0d22;--panel:#1d040e;--line:#8a3a52;--cream:#fff4e2;--dim:#e3bcc3;--gold:#ffc94d;--ink:#2a1200;--go:#00e45c;
+ --font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg);color-scheme:dark;-webkit-text-size-adjust:100%}
+body{font:450 20px/1.4 var(--font);color:var(--cream);min-height:100vh;min-height:100dvh;overflow-x:hidden;overscroll-behavior:none;
+ background:radial-gradient(120% 70% at 50% 0,var(--bg2),var(--bg) 70%) fixed;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input{-webkit-user-select:text;user-select:text}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+h1,h2{line-height:1.05;font-weight:850;letter-spacing:-.02em;text-wrap:balance;overflow-wrap:anywhere;outline:none}
+h1{font-size:clamp(42px,13vw,64px)}
+h2{font-size:27px}
+p{text-wrap:pretty;overflow-wrap:anywhere}
+.small{font-size:17px;color:var(--dim)}
+#app{max-width:560px;margin:0 auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;
+ padding:env(safe-area-inset-top) max(20px,env(safe-area-inset-right)) 0 max(20px,env(safe-area-inset-left))}
+.bar{display:flex;justify-content:space-between;align-items:center;min-height:60px;gap:12px;flex:none}
+.bar button{min-height:46px;padding:0 14px;border-radius:12px;border:2px solid var(--line);background:none;font-size:17px;font-weight:650;color:var(--dim)}
+.homelink{display:inline-flex;align-items:center;min-height:46px;padding:0 14px;border-radius:12px;border:2px solid var(--line);font-size:17px;font-weight:650;color:var(--cream);text-decoration:none}
+.bar span{font-size:17px;color:var(--dim);font-variant-numeric:tabular-nums}
+main{flex:1;display:flex;flex-direction:column;gap:20px;padding:10px 0 24px;animation:in .35s cubic-bezier(.2,.8,.3,1)}
+main.mid{justify-content:center;align-items:center;text-align:center}
+main.mid>*{max-width:100%}
+@keyframes in{from{opacity:0;transform:translateY(20px)}}
+.acts{position:sticky;bottom:0;display:grid;gap:12px;padding:14px 0 calc(18px + env(safe-area-inset-bottom));flex:none;background:linear-gradient(transparent,var(--bg) 22px)}
+.btn{min-height:78px;width:100%;border-radius:20px;border:2px solid transparent;padding:12px 18px;background:var(--gold);color:var(--ink);font-size:26px;font-weight:800;line-height:1.15;transition:transform .1s}
+.btn:active{transform:scale(.97)}
+.btn.huge{min-height:150px;font-size:46px;border-radius:30px}
+.btn.alt{background:var(--panel);border-color:var(--line);color:var(--cream);min-height:66px;font-size:21px}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+
+/* Ten-bauble ring: the game's mark */
+.ring{width:min(46vw,200px);height:min(46vw,200px);display:block}
+.ring circle{animation:tw 2s ease-in-out infinite}
+@keyframes tw{50%{opacity:.35}}
+
+.step{display:flex;align-items:center;gap:16px}
+.step button{width:68px;height:68px;border-radius:50%;border:2px solid var(--line);background:var(--panel);font-size:34px;font-weight:700;line-height:1}
+.step button:disabled{opacity:.35;cursor:default}
+.step output{font-size:50px;font-weight:850;min-width:66px;text-align:center;font-variant-numeric:tabular-nums;line-height:1}
+fieldset{border:0;padding:0;min-width:0;display:grid;gap:10px}
+legend{font-size:23px;font-weight:800;padding:0 0 8px}
+.team{background:var(--panel);border-radius:20px;padding:16px;display:grid;gap:10px}
+.team input{width:100%;min-width:0;height:58px;border-radius:14px;border:2px solid var(--line);background:var(--bg);padding:0 16px;font-size:20px}
+.team .tn{font-size:24px;font-weight:800;border-color:var(--gold)}
+
+.up .t{font-size:30px;font-weight:700;color:var(--gold);line-height:1.15}
+.up h1{font-size:clamp(50px,16vw,84px)}
+.time{font-size:clamp(72px,25vw,130px);font-weight:850;line-height:1;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.time small{font-size:.4em;letter-spacing:0}
+.off{font-size:38px;font-weight:800;color:var(--gold);font-variant-numeric:tabular-nums}
+.say{font-size:29px;font-weight:700;line-height:1.2}
+.perfect{font-size:clamp(54px,17vw,92px);color:var(--gold);animation:pop .6s cubic-bezier(.2,1.7,.4,1)}
+@keyframes pop{from{transform:scale(.2);opacity:0}}
+.gauge{position:relative;width:100%;height:56px;font-size:17px;color:var(--dim)}
+.gauge::before{content:"";position:absolute;left:0;right:0;top:15px;height:6px;border-radius:3px;background:var(--line)}
+.gauge i{position:absolute;left:50%;top:4px;width:4px;height:28px;margin-left:-2px;background:var(--cream)}
+.gauge b{position:absolute;top:6px;width:24px;height:24px;margin-left:-12px;border-radius:50%;background:var(--gold);border:3px solid var(--bg)}
+.gauge span{position:absolute;top:34px;transform:translateX(-50%)}
+
+/* Full-screen countdown and timed screen */
+.full{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:24px;z-index:5;background:var(--bg);touch-action:none}
+.full .n{font-size:min(72vw,60vh);font-weight:900;line-height:.9;color:var(--gold);animation:thump .9s cubic-bezier(.1,1.4,.3,1);font-variant-numeric:lining-nums}
+@keyframes thump{from{transform:scale(1.5);opacity:0}25%{opacity:1}}
+.full.go{background:var(--go);color:#002a10;cursor:pointer}
+.full.go p{font-size:clamp(40px,12vw,60px);font-weight:850;line-height:1.1;max-width:9em;text-wrap:balance}
+
+/* Results */
+.award{background:var(--panel);border:2px solid var(--gold);border-radius:24px;padding:22px 18px;text-align:center;display:grid;gap:6px;animation:pop .55s cubic-bezier(.2,1.5,.4,1)}
+.award h2{color:var(--gold);font-size:24px;letter-spacing:0}
+.award .big{font-size:clamp(38px,12vw,58px);font-weight:850;line-height:1.05;overflow-wrap:anywhere}
+.award .big+.big{margin-top:12px}
+.drum{min-height:120px;display:grid;place-items:center;font-size:30px;font-weight:800;color:var(--dim);animation:tw 1s infinite}
+.pts{display:grid;gap:10px}
+.pts div{display:flex;justify-content:space-between;align-items:center;gap:14px;background:var(--panel);border-radius:16px;padding:12px 18px;font-size:23px;font-weight:700}
+.pts span{min-width:0;overflow-wrap:anywhere}.pts b{font-size:42px;line-height:1;color:var(--gold)}
+table{width:100%;border-collapse:collapse;font-size:18px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-size:16px;color:var(--dim);font-weight:650;padding:6px 8px 6px 0}
+td{padding:11px 8px 11px 0;border-top:1px solid var(--line);overflow-wrap:anywhere;vertical-align:top}
+th.r,td.r{text-align:right;white-space:nowrap;padding-right:0;padding-left:8px}
+tr.win td{color:var(--gold);font-weight:750}
+.conf{position:fixed;top:-24px;width:11px;height:17px;pointer-events:none;z-index:8;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(112vh) rotate(900deg)}}
+dialog{margin:auto;width:min(90vw,440px);border:2px solid var(--line);border-radius:24px;background:var(--panel);color:var(--cream);padding:24px}
+dialog::backdrop{background:rgba(0,0,0,.7)}
+dialog form{display:grid;gap:14px}
+#toast{position:fixed;left:50%;bottom:190px;transform:translateX(-50%);background:var(--cream);color:var(--ink);padding:12px 18px;border-radius:14px;font-size:18px;font-weight:650;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9;width:max-content;max-width:88vw;text-align:center}
+#toast.show{opacity:1}
+@media (prefers-reduced-motion:reduce){*,*::before{animation-duration:.01s!important;animation-iteration-count:1!important}.conf{display:none}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<dialog id="quit"><form method="dialog"><h2>End this game?</h2><p>The times so far will be lost. Team and player names are kept.</p><button class="btn" value="yes">End game</button><button class="btn alt" value="no">Keep playing</button></form></dialog>
+<div id="toast" role="status"></div>
+<script>
+'use strict';
+const TARGET=1000;               // all times are whole hundredths of a second, so ties are exact
+const LINES={
+ perfect:['You are a human clock.','Scientists would like a word.','Not a hundredth out. Show-off.','Somebody check their sleeves for a stopwatch.','Frame this moment. It will never happen again.','Father Time just asked for your autograph.'],
+ d20:['Incredible!','That’s ridiculous. Well done.','You could time eggs for a living.','Blink and you’d miss the difference.','Ice in your veins.','Close enough to scare the other team.'],
+ d50:['So close!','Nearly had it. Nearly.','Half a second from glory.','That was properly good.','One deep breath away from perfect.','The team will take that.'],
+ d100:['Not bad','Respectable. Not legendary, but respectable.','You were in the right postcode.','Solid effort, slightly wobbly counting.','Your inner clock needs a new battery.','We’ve seen worse. Probably today.'],
+ early:['Were you even counting?','In a hurry? Is there cake?','That was ten seconds in dog years.','You count like you’re being chased.','One, two, skip a few, ten.','The green had barely settled in.'],
+ late:['Were you even counting?','We nearly sent a search party.','Did you stop for a snack?','Somewhere, a glacier overtook you.','Were you counting in Roman numerals?','Good news: you’re up. Bad news: it’s Boxing Day.']};
+const KEY='stop-at-10-v1',$=q=>document.querySelector(q),pick=a=>a[Math.floor(Math.random()*a.length)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const fresh=()=>({screen:'setup',teams:2,players:4,tn:Array.from({length:6},(_,i)=>`Team ${i+1}`),pn:Array.from({length:6},()=>Array.from({length:10},(_,i)=>`Player ${i+1}`)),times:[],line:'',done:false,games:0,totals:[0,0,0,0,0,0],mute:false});
+let S=load(),live=null,stops=[],shownAt=0;
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.tn&&s.pn&&Array.isArray(s.times)&&['setup','ready','result','final'].includes(s.screen))return Object.assign(fresh(),s)}catch(e){}return fresh()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const total=()=>S.teams*S.players;
+const who=i=>{const t=Math.floor(i/S.players),p=i%S.players;return{t,p,team:S.tn[t].trim()||`Team ${t+1}`,name:S.pn[t][p].trim()||`Player ${p+1}`}};
+const sec=cs=>(cs/100).toFixed(2);
+const signed=cs=>{const d=cs-TARGET;return(d>0?'+':d<0?'-':'±')+sec(Math.abs(d))+' s'};
+function later(f,ms){const t=setTimeout(f,ms);stops.push(()=>clearTimeout(t))}
+function go(screen){S.screen=screen;save();render()}
+
+/* Scoring. Every team has the same number of players, so comparing sums is the same as comparing averages, without rounding. */
+function score(times,teams,players){
+ const dist=times.map(t=>Math.abs(t-TARGET)),best=Math.min(...dist);
+ const sums=Array.from({length:teams},(_,t)=>dist.slice(t*players,(t+1)*players).reduce((a,b)=>a+b,0)),low=Math.min(...sums);
+ const bestPlayers=dist.flatMap((d,i)=>d===best?[i]:[]),bestTeams=sums.flatMap((s,t)=>s===low?[t]:[]);
+ const points=sums.map((_,t)=>(bestTeams.includes(t)?1:0)+(bestPlayers.some(i=>Math.floor(i/players)===t)?1:0));
+ return{dist,sums,avg:sums.map(s=>s/players/100),bestPlayers,bestTeams,points}}
+/* Two decimals, or three if two different averages would otherwise look the same. */
+function avgText(sums,players){const at=k=>sums.map(s=>(Math.round(s/players*10**(k-2))/10**k).toFixed(k)),a=at(2);return new Set(a).size===new Set(sums).size?a:at(3)}
+const band=d=>d===0?'perfect':d<=20?'d20':d<=50?'d50':d<=100?'d100':'far';
+function react(cs){const b=band(Math.abs(cs-TARGET));return pick(LINES[b==='far'?(cs<TARGET?'early':'late'):b])}
+
+/* Sound */
+let AC,lock;
+function wake(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state!=='running')AC.resume()}catch(e){}
+ (async()=>{try{if(!lock||lock.released)lock=await navigator.wakeLock.request('screen')}catch(e){}})()}
+function tone(f,at=0,d=.15,type='triangle',g=.25){if(S.mute||!AC)return;try{const o=AC.createOscillator(),v=AC.createGain(),t=AC.currentTime+at;o.type=type;o.frequency.value=f;v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(g,t+.01);v.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(v).connect(AC.destination);o.start(t);o.stop(t+d+.03)}catch(e){}}
+const SFX={beep(){tone(660,0,.18,'square',.12)},go(){tone(1320,0,.4,'square',.12)},tap(){tone(220,0,.12,'square',.2);tone(440,.05,.2)},
+ roll(){for(let i=0;i<16;i++)tone(95+i*3,i*.09,.07,'triangle',.14)},
+ fanfare(){[523,523,523,698,880,784,880,1047].forEach((f,i)=>tone(f,[0,.12,.24,.36,.54,.72,.84,.98][i],i===7?.8:.17,'sawtooth',.1))}};
+
+/* One turn: 3, 2, 1, green. Nothing here is saved, so a refresh mid-turn goes back to the Ready screen. */
+function startTurn(){
+ live={phase:'count',n:3};const mine=live;
+ $('#app').innerHTML='<div class="full" id="full"><div class="n" aria-live="assertive">3</div></div>';SFX.beep();
+ let t0;
+ const tick=()=>{if(live!==mine)return;
+  const n=3-Math.floor((performance.now()-t0)/1000);
+  if(n<=0)return turnGreen();
+  if(n!==live.n){live.n=n;const e=$('.full .n').cloneNode();e.textContent=n;$('.full .n').replaceWith(e);SFX.beep()}
+  requestAnimationFrame(tick)};
+ // Start counting once the 3 has been drawn, so it gets its full second.
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{t0=performance.now();tick()}))}
+function turnGreen(){
+ live={phase:'wait'};const f=$('#full');f.className='full go';f.innerHTML='<p>Tap when you think it’s 10 seconds</p>';SFX.go();
+ f.addEventListener('pointerdown',stopTurn);
+ // The next frame callback runs as the green frame reaches the screen: that is time zero.
+ requestAnimationFrame(()=>{if(live&&live.phase==='wait')live={phase:'go',start:performance.now()}})}
+function stopTurn(e){const now=performance.now();if(!live||live.phase!=='go')return;
+ const ms=now-live.start;if(ms<300)return;
+ if(e)e.preventDefault();live=null;const cs=Math.round(ms/10);
+ S.times.push(cs);S.line=react(cs);SFX.tap();go('result')}
+function cancelTurn(){if(!live)return;live=null;render();toast('Turn stopped because the app was closed. Start again.')}
+
+/* Screens */
+const ring=on=>`<svg class="ring" viewBox="0 0 100 100" aria-hidden="true">${Array.from({length:10},(_,i)=>{const a=(i+1)*Math.PI/5-Math.PI/2;return`<circle cx="${(50+40*Math.cos(a)).toFixed(1)}" cy="${(50+40*Math.sin(a)).toFixed(1)}" r="${i===9?9:6.5}" fill="${i===9?'#ffc94d':i%2?'#ff5d73':'#fff4e2'}" style="animation-delay:${i*.2}s"/>`}).join('')}<text x="50" y="62" text-anchor="middle" font-size="36" font-weight="900" fill="#fff4e2">10</text></svg>`;
+const bar=mid=>`<div class="bar">${S.screen==='setup'||S.screen==='final'?'<a class="homelink" href="../index.html">All games</a>':'<button data-act="quit">End game</button>'}<span>${mid||''}</span><button data-act="mute" aria-pressed="${S.mute}">${S.mute?'Sound is off':'Sound is on'}</button></div>`;
+const step=(k,v,lo,hi,l)=>`<fieldset><legend>${l}</legend><div class="step"><button data-step="${k}" data-d="-1" aria-label="Fewer" ${v<=lo?'disabled':''}>−</button><output>${v}</output><button data-step="${k}" data-d="1" aria-label="More" ${v>=hi?'disabled':''}>+</button></div></fieldset>`;
+const V={
+ setup:()=>({html:`<div style="display:flex;align-items:center;gap:18px"><div style="flex:none;width:118px">${ring().replace('class="ring"','style="width:118px;height:118px;display:block"')}</div><div><h1 tabindex="-1">Stop at 10</h1></div></div><p>Count ten seconds in your head, then tap. Closest wins.</p>
+  ${step('teams',S.teams,2,6,'Teams')}${step('players',S.players,1,10,'Players in each team')}
+  <h2>Names</h2>${Array.from({length:S.teams},(_,t)=>`<div class="team"><input class="tn" data-t="${t}" value="${esc(S.tn[t])}" maxlength="18" aria-label="Team ${t+1} name" autocomplete="off" spellcheck="false">${Array.from({length:S.players},(_,p)=>`<input data-t="${t}" data-p="${p}" value="${esc(S.pn[t][p])}" maxlength="16" aria-label="Team ${t+1}, player ${p+1} name" autocomplete="off" autocapitalize="words" spellcheck="false">`).join('')}</div>`).join('')}`,
+  acts:'<button class="btn" data-act="start">Start</button>'}),
+ ready(){const i=S.times.length,w=who(i);return{mid:`Turn ${i+1} of ${total()}`,cls:'mid up',html:`<p class="t">${esc(w.team)}</p><h1 tabindex="-1">${esc(w.name)}</h1><p style="font-size:32px;font-weight:700">you’re up!</p>`,acts:'<button class="btn huge" data-act="turn">Start</button>'}},
+ result(){const i=S.times.length-1,cs=S.times[i],w=who(i),perfect=cs===TARGET,x=Math.max(0,Math.min(100,50+(cs-TARGET)/4)),last=S.times.length>=total();
+  return{mid:`Turn ${i+1} of ${total()}`,cls:'mid',html:`<p class="small" style="font-size:20px">${esc(w.team)}, ${esc(w.name)}</p>${perfect?'<h1 class="perfect" tabindex="-1">PERFECT!</h1>':''}<div class="time">${sec(cs)}<small> s</small></div><div class="off">${signed(cs)}</div>
+   <div class="gauge" aria-hidden="true"><i></i><b style="left:${x}%"></b><span style="left:50%">10</span></div><p class="say">${S.line}</p>`,acts:`<button class="btn" data-act="next">${last?'See the results':'Next player'}</button>`}},
+ final(){const r=score(S.times,S.teams,S.players),avg=avgText(r.sums,S.players),team=t=>esc(who(t*S.players).team),order=S.times.map((_,i)=>i).sort((a,b)=>r.dist[a]-r.dist[b]||a-b),tOrder=r.sums.map((_,t)=>t).sort((a,b)=>r.sums[a]-r.sums[b]||a-b);
+  const st=S.done?3:(live2.step||0),many=S.games>1,tie=r.bestPlayers.length>1,tt=r.bestTeams.length>1;
+  return{html:`<h1 tabindex="-1">Results</h1>
+   ${st>=1?`<section class="award" id="r1"><h2>${tie?'Best Players (tie)':'Best Player'}</h2>${r.bestPlayers.map(i=>`<div class="big">${esc(who(i).name)}</div><p>${esc(who(i).team)}, ${sec(S.times[i])} s</p>`).join('')}</section>`:''}
+   ${st>=2?`<section class="award" id="r2"><h2>${tt?'Best Teams (tie)':'Best Team'}</h2>${r.bestTeams.map(t=>`<div class="big">${team(t)}</div>`).join('')}<p>${avg[r.bestTeams[0]]} s off on average</p></section>`:''}
+   ${st<3?`<div class="drum" id="r${st+1}">${['The best player is…','The best team is…','And the points…'][st]}</div>`:`<section id="r3" class="pts"><h2>Points this game</h2>${r.points.map((p,t)=>`<div><span>${team(t)}</span><b>${p}</b></div>`).join('')}</section>
+   <section><h2>Every player</h2><table><thead><tr><th>Player</th><th>Team</th><th class="r">Time</th><th class="r">Off by</th></tr></thead><tbody>${order.map(i=>`<tr class="${r.bestPlayers.includes(i)?'win':''}"><td>${esc(who(i).name)}</td><td>${esc(who(i).team)}</td><td class="r">${sec(S.times[i])}</td><td class="r">${sec(r.dist[i])}</td></tr>`).join('')}</tbody></table></section>
+   <section><h2>Teams</h2><table><thead><tr><th>Team</th><th class="r">Average off</th><th class="r">Points</th>${many?'<th class="r">Total</th>':''}</tr></thead><tbody>${tOrder.map(t=>`<tr class="${r.bestTeams.includes(t)?'win':''}"><td>${team(t)}</td><td class="r">${avg[t]}</td><td class="r">${r.points[t]}</td>${many?`<td class="r">${S.totals[t]}</td>`:''}</tr>`).join('')}</tbody></table>${many?`<p class="small" style="margin-top:8px">Total covers ${S.games} games with these teams.</p>`:''}</section>`}`,
+   acts:st<3?'':'<button class="btn" data-act="again">Play again (same teams)</button><button class="btn alt" data-act="new">New game</button>',flow:1}}
+};
+let live2={};
+function render(keep){stops.forEach(f=>f());stops=[];live=null;const v=V[S.screen](),y=scrollY;
+ $('#app').innerHTML=bar(v.mid)+`<main class="${v.cls||''}" ${keep?'style="animation:none"':''}>${v.html}</main>${v.acts?`<div class="acts" ${v.flow?'style="position:static"':''}>${v.acts}</div>`:''}`;
+ if(keep)scrollTo(0,y);else{scrollTo(0,0);shownAt=performance.now();if(S.screen!=='setup'){const h=$('#app h1');if(h)h.focus({preventScroll:true})}}}
+function confetti(){const C=['#ffc94d','#ff5d73','#fff4e2','#8fd0ff','#c79bff'];for(let i=0;i<60;i++){const c=document.createElement('div');c.className='conf';c.style.cssText=`left:${Math.random()*100}%;background:${C[i%5]};animation-duration:${2+Math.random()*2}s;animation-delay:${Math.random()*.6}s`;document.body.append(c);setTimeout(()=>c.remove(),5200)}}
+/* Best player, then best team, then points and tables. */
+function reveal(){live2={step:0};render();SFX.roll();
+ const show=n=>{live2.step=n;if(n===3){S.done=true;save()}const jobs=stops;stops=[];render(1);stops=jobs;
+  if(n<3){SFX.fanfare();confetti()}else tone(784,0,.5);
+  const e=$('#r'+n);if(e)e.scrollIntoView({block:n===3?'start':'center',behavior:'smooth'})};
+ later(()=>show(1),1700);later(()=>SFX.roll(),4000);later(()=>show(2),5600);later(()=>show(3),9200)}
+function finish(){const r=score(S.times,S.teams,S.players);S.games++;r.points.forEach((p,t)=>S.totals[t]+=p);S.done=false;go('final');reveal()}
+function toast(t){const b=$('#toast');b.textContent=t;b.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>b.classList.remove('show'),3200)}
+const newRound=()=>{S.times=[];S.line='';S.done=false};
+const ACT={
+ start(){for(let t=0;t<6;t++){S.tn[t]=S.tn[t].trim()||`Team ${t+1}`;for(let p=0;p<10;p++)S.pn[t][p]=S.pn[t][p].trim()||`Player ${p+1}`}newRound();S.games=0;S.totals=[0,0,0,0,0,0];go('ready')},
+ turn:startTurn,
+ next(){if(S.times.length>=total())finish();else go('ready')},
+ again(){newRound();go('ready')},new(){newRound();go('setup')},
+ mute(){S.mute=!S.mute;save();const b=$('[data-act=mute]');b.textContent=S.mute?'Sound is off':'Sound is on';b.setAttribute('aria-pressed',S.mute);if(!S.mute)SFX.beep()},
+ quit(){$('#quit').returnValue='';$('#quit').showModal()}};
+$('#quit').addEventListener('close',()=>{if($('#quit').returnValue==='yes')ACT.new()});
+document.addEventListener('click',e=>{const b=e.target.closest('#app button');if(!b||b.disabled)return;
+ if(performance.now()-shownAt<(S.screen==='result'?700:300))return;   // the stopping tap must not press the next button
+ if(b.dataset.act)return ACT[b.dataset.act]();
+ if(b.dataset.step){const k=b.dataset.step,[lo,hi]=k==='teams'?[2,6]:[1,10];S[k]=Math.max(lo,Math.min(hi,S[k]+ +b.dataset.d));save();render(1)}});
+document.addEventListener('input',e=>{const d=e.target.dataset;if(d.t===undefined)return;if(d.p===undefined)S.tn[d.t]=e.target.value;else S.pn[d.t][d.p]=e.target.value;save()});
+document.addEventListener('focusin',e=>{if(e.target.matches('.team input')&&/^(Team|Player) \d+$/.test(e.target.value))e.target.select()});
+document.addEventListener('keydown',e=>{if(live&&(e.key===' '||e.key==='Enter')){e.preventDefault();if(!e.repeat)stopTurn()}
+ else if(e.key==='Enter'&&e.target.matches('.team input')){const a=[...document.querySelectorAll('.team input')],n=a[a.indexOf(e.target)+1];n?n.focus():e.target.blur()}});
+document.addEventListener('pointerdown',wake,true);document.addEventListener('pointerup',wake,true);
+document.addEventListener('contextmenu',e=>{if(!e.target.closest('input'))e.preventDefault()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelTurn();else if(AC)wake()});
+if(S.screen==='final'&&!S.done)reveal();else render();
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('../sw.js').catch(()=>{});
+</script>
+</body>
+</html>

@@ -1,12 +1,12 @@
 {
-  "name": "Human or AI? A Murderous Christmas",
-  "short_name": "Human or AI?",
+  "name": "Christmas Party Games",
+  "short_name": "Party Games",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0b1714",
-  "theme_color": "#0b1714",
+  "background_color": "#0c1512",
+  "theme_color": "#0c1512",
   "icons": [
     { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
