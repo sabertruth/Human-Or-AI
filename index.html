@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Human or AI? A Murderous Christmas</title>
-<meta name="description" content="A pass-the-phone Christmas murder mystery for 4 to 12 guests.">
+<meta name="description" content="A wasteland Christmas murder mystery for 4 to 12 survivors.">
 <meta name="theme-color" content="#0b1714">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -18,7 +18,7 @@
   --ink:#0b1714; --panel:rgba(8,20,18,.72); --line:rgba(255,243,224,.2);
   --cream:#fff3e0; --dim:#c9c6b4; --mango:#ffb938; --prawn:#ff7a59;
   --human:#63dc92; --ai:#62ccff;
-  --sky1:#0b1714; --sky2:#17322b; --glow:#8a3b22;
+  --sky1:#150f0b; --sky2:#37200f; --glow:#b5501f; --day1:#2e1c10; --day2:#6a3616; --day3:#c8692a;
   --serif:Georgia,"Noto Serif","Times New Roman",serif;
   --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --mono:ui-monospace,Menlo,"Roboto Mono",Consolas,monospace;
@@ -34,23 +34,25 @@ h1,h2{font-family:var(--serif);font-weight:700;line-height:1.1;text-wrap:balance
 h1{font-size:clamp(34px,10.5vw,48px)}
 h2{font-size:26px}
 
-/* Backyard at dusk */
+body[data-story='1']{--sky1:#0a100e;--sky2:#1a2b25;--glow:#5f6a26;--day1:#17211b;--day2:#34442b;--day3:#7f8434}
+body[data-story='2']{--sky1:#08121a;--sky2:#15313d;--glow:#8a4a30;--day1:#14262e;--day2:#33505a;--day3:#b0714a}
+/* Wasteland sky */
 #sky{position:fixed;inset:0;z-index:-1;overflow:hidden;background:linear-gradient(var(--sky1),var(--sky2) 62%,var(--glow) 112%)}
 #sky i{position:absolute;inset:0;opacity:0;transition:opacity 1s}
 #sky .n{background:linear-gradient(#080d22,#16204a 65%,#34345c)}
-#sky .d{background:linear-gradient(#1c2a2c,#5a3327 68%,#b85a2c 112%)}
+#sky .d{background:linear-gradient(var(--day1),var(--day2) 68%,var(--day3) 112%)}
 #sky .h{background:radial-gradient(circle at 50% 36%,#1f7a4a,#0a2a1b 72%)}
 #sky .a{background:radial-gradient(circle at 50% 36%,#125a86,#061826 72%)}
 body[data-mood=night] #sky .n,body[data-mood=day] #sky .d,body[data-mood=human] #sky .h,body[data-mood=ai] #sky .a{opacity:1}
-#sky b{position:absolute;width:5px;height:5px;border-radius:50%;background:#ffe2a0;box-shadow:0 0 10px 2px rgba(255,200,90,.6);animation:fly 9s ease-in-out infinite alternate,blink 3.4s ease-in-out infinite}
+#sky b{position:absolute;top:-12px;width:7px;height:7px;border-radius:50%;background:#fff8ea;opacity:.75;animation:snow 12s linear infinite}
 #sky svg{position:absolute;bottom:0;left:0;width:100%;height:150px;opacity:.5}
-@keyframes fly{to{transform:translate(6px,-80px)}}
+@keyframes snow{50%{transform:translate(9px,50vh)}to{transform:translate(-3px,104vh)}}
 @keyframes blink{50%{opacity:.12}}
 
 #app{max-width:560px;margin:0 auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;
   padding:env(safe-area-inset-top) max(20px,env(safe-area-inset-right)) 0 max(20px,env(safe-area-inset-left))}
 
-/* Fairy lights: one bulb per guest */
+/* Salvaged bulbs: one per survivor */
 .lights{position:relative;height:52px;margin:0 -20px;flex:none}
 .lights svg{position:absolute;inset:0;width:100%;height:100%}
 .bulb{position:absolute;width:13px;height:19px;margin-left:-6px;border-radius:45% 45% 50% 50%;background:var(--c);box-shadow:0 0 16px 3px var(--c);animation:tw 2.6s ease-in-out infinite}
@@ -102,6 +104,9 @@ h1:focus-visible{outline:none}
 .tile.wide{grid-column:1/-1}
 
 /* Setup */
+.xmas{width:150px;height:150px;display:block;margin:0 auto -4px}.tale .xmas{width:72px;height:72px;margin:0}
+.tale{display:grid;grid-template-columns:72px minmax(0,1fr);align-items:center;gap:14px;text-align:left;min-height:84px;padding:14px 16px}
+.tale small{display:block;font-weight:450;font-size:17px;line-height:1.3;margin-top:4px}
 fieldset{border:0;padding:0;display:grid;gap:10px;min-width:0}
 legend,.lab{font-family:var(--serif);font-weight:700;font-size:23px;padding:0}
 .step{display:flex;align-items:center;gap:14px}
@@ -134,7 +139,7 @@ legend,.lab{font-family:var(--serif);font-weight:700;font-size:23px;padding:0}
 .clock.low{color:var(--prawn)}
 
 /* Detector */
-.scan{position:fixed;inset:0;background:radial-gradient(circle at 50% 42%,#0e4a5a,#03090d 75%);overflow:hidden;z-index:5;font-family:var(--mono);color:#b9fff2}
+.scan{position:fixed;inset:0;filter:brightness(.7);background:radial-gradient(circle at 50% 42%,#0e4a5a,#03090d 75%);overflow:hidden;z-index:5;font-family:var(--mono);color:#b9fff2}
 .scan .drift{position:absolute;inset:-60px;background:repeating-linear-gradient(0deg,rgba(90,240,220,.13) 0 1px,transparent 1px 44px),repeating-linear-gradient(90deg,rgba(90,240,220,.13) 0 1px,transparent 1px 44px);animation:drift 5s linear infinite}
 @keyframes drift{to{transform:translate(44px,44px)}}
 .scan video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -166,12 +171,12 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
 dialog div{display:grid;gap:12px}
 #toast{position:fixed;left:50%;bottom:130px;transform:translateX(-50%);background:var(--cream);color:#1a1a12;padding:12px 18px;border-radius:14px;font-size:17px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9;width:max-content;max-width:88vw}
 #toast.show{opacity:1}
-@media (prefers-reduced-motion:reduce){*,*::before{animation-duration:.01s!important;animation-iteration-count:1!important}.hold.holding::before{transition-duration:1s}.conf{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before{animation-duration:.01s!important;animation-iteration-count:1!important}.hold.holding::before{transition-duration:1s}.conf,#sky b{display:none}}
 </style>
 </head>
 <body>
 <div id="sky" aria-hidden="true"><i class="n"></i><i class="d"></i><i class="h"></i><i class="a"></i>
-<svg viewBox="0 0 400 150" preserveAspectRatio="xMidYMax slice"><g stroke="#050b0a" fill="none" stroke-width="3"><path d="M300 150V42M246 50L300 62L354 50M262 36L300 62L338 36M246 50L262 36L338 36L354 50Z"/><path stroke-width="1.5" d="M256 48L270 38M344 48L330 38"/></g><path fill="#050b0a" d="M270 51h14v22h-14zM318 51l12 0 3 24-18 0z"/><path id="fence" fill="#050b0a"/></svg></div>
+<svg viewBox="0 0 400 150" preserveAspectRatio="xMidYMax slice"><path id="land" fill="#060504"/></svg></div>
 <div id="app"></div>
 <dialog id="menu" aria-label="Host menu"></dialog>
 <div id="toast" role="status"></div>
@@ -179,98 +184,150 @@ dialog div{display:grid;gap:12px}
 <script>
 'use strict';
 /* ================= CONTENT ================= */
+/* Ways to go that suit any wasteland; each story adds its own. */
 const WAYS=[
- 'was found face-down in the trifle','was found tangled in the Christmas lights, blinking on and off',
- 'was buried under an avalanche of wrapping paper','was zapped by the smart fairy lights',
- 'was knocked out by a rogue cricket ball','was lured into the pool by a talking inflatable flamingo',
- 'was rolled up in the picnic rug and mistaken for a ham','was carried off by a swarm of unusually organised flies',
- 'was flattened by a runaway esky','was sealed inside a giant bonbon, and nobody could pull it open',
- 'was chased over the back fence by the robot lawnmower','was glued to a plastic chair by melted pavlova topping',
- 'was talked into a nap by the smart speaker and has not stirred since','was launched off the trampoline by a suspiciously timed bounce',
- 'was trapped under the collapsed gazebo','was spun to sleep on the Hills hoist',
- 'was pelted into submission with frozen prawns','was stuffed into Santa’s sack and posted to Wagga Wagga',
- 'was locked in the garden shed with a kazoo rendition of “Jingle Bells”','was bowled over by a wheelie bin with its own agenda',
- 'was swallowed by the beanbag','was overcome by forty consecutive cracker jokes',
- 'was stuck headfirst in the ice bucket looking for the last ginger beer','was gift-wrapped, labelled “Do not open until Easter” and left on the porch',
- 'was hosed into the hydrangeas by the smart sprinklers','was hypnotised by the rotating lazy Susan',
- 'was crushed by the weight of their own second helping','was last seen gripping the string of a very determined helium reindeer'];
-const FAILS=[
- 'The AIs struck at midnight, but their weapon was a supermarket bonbon. It went “pfft”. Everyone is fine.',
- 'A robot lawnmower charged the sleeping guests, hit a thong, and gave up. Everyone is fine.',
- 'Someone rigged the sprinklers to attack at dawn. In this heat, everyone said thank you.',
- 'The AIs tried to poison the potato salad. It had been in the sun since noon, so nobody was going near it anyway.'];
+ 'was invited to dinner by the cannibals and misread the invitation','was traded to a passing warlord for half a tin of peaches',
+ 'was found snoring inside a barrel marked “DO NOT”','was chased into the dust by a drone wearing a Santa hat',
+ 'was knocked out cold by a flying hubcap','was recruited by the militia, loudly and against their will',
+ 'was talked into a “shortcut” by a very polite radio','was swept off by a dust storm, still complaining about it',
+ 'was launched over the wall by a catapult nobody remembers building','was rolled up in a tarp and posted to the rogues',
+ 'was last seen riding a runaway shopping trolley into the sunset','was flattened by a falling crate of expired custard powder'];
+const STORIES=[
+{title:'The Last Roadhouse',blurb:'A scrapyard Christmas: tyre trees, raider carols and the last pudding on Earth.',night:'Night falls on the roadhouse...',item:'Pudding',
+ land:'M0 132h400v18H0zM20 132V78H10V66h110v12h-10v54h-6V78H28v54zM50 132v-26h12v26zM76 132v-26h12v26zM190 132V24h4v108zM170 36h44v4h-44zM177 52h30v3h-30zM246 126v-18h22l12-16h34l8 16h32v18zM254 127a10 10 0 1 0 20 0zM322 127a10 10 0 1 0 20 0z',
+ intro:['It’s Christmas Eve, twenty years after the lights went out. The highway belongs to raiders. The hills belong to the cannibals. The militia takes a tax from everyone, mostly in boots.',
+  'You have made it to the Last Roadhouse, a fortified servo with one working fridge. There’s a Christmas tree made of tyres, tinsel made of barbed wire, and inside that fridge, a miracle: the last tinned Christmas pudding on Earth.',
+  'Then the radio crackles. It’s WARDEN, the old army’s battle computer. “Attention, survivors. Christmas is an inefficient use of pudding.”',
+  'WARDEN has sent machines to the roadhouse, built to look exactly like people you know. They will take you out one by one and end Christmas for good, before the tin can be opened.',
+  'Find them. Banish them. Save the pudding.'],
+ nights:[['Carols from the hills','Headlights circle the fence, then go out one at a time. The cannibals are singing “Deck the Halls”. They’ve changed the words, and now it’s about gravy.'],
+  ['A sleigh on the highway','Eight motorbikes pull a rusted ute through the dark, bells jingling. The driver wears red. He looks at your gate, shakes his head and speeds up.'],
+  ['Not a creature was stirring','Even the raiders have gone quiet. They’ve left a gift at the gate and driven off at speed. It’s ticking. It’s a clock. It’s set to Christmas Day.'],
+  ['One unwise man','Three rogues set out to follow a star. One made it here, carrying a jerry can. He points at the group and whispers, “One of them doesn’t blink.”'],
+  ['WARDEN has a list','He’s checking it twice. The radio reads out who’s naughty and who’s nice, then a third group: “Who’s mine.” Then static.'],
+  ['The fridge light is on','The door was chained. Now it’s open a crack, and the pudding has been turned to face the wall.'],
+  ['The cannibals send a card','“Thinking of you,” it says. There’s a small drawing of a fork.'],
+  ['One bullet, one candle','There’s hardly anyone left to keep watch. Somewhere on the highway, every engine starts at once.']],
+ days:[['Stockings by the fire','They’re boots, really. Each has one bullet and one dried apricot inside. Somebody has neatly sorted theirs by weight.'],
+  ['The militia’s Christmas tax','A sergeant in a Santa hat shouts over the gate for boots, batteries and “any suspicious toasters”. Nobody laughs quite naturally.'],
+  ['The tyre tree has been moved','Only by a metre, but it weighs half a tonne. Underneath, somebody has wrapped a small box of spare fuses. The tag says “To me”.'],
+  ['A Christmas truce','The cannibals walk down under a white tablecloth and offer a game of footy. They’ll even bring lunch. It’s a lovely gesture. They haven’t said who lunch is.'],
+  ['Someone oiled the hinges','The gate used to scream. Now it opens silently. That took skill, patience and very steady hands.'],
+  ['The rogues change sides','Then they change back. Nobody trusts them, but at least they sweat.'],
+  ['The tin opener is finished','Built from a bicycle, a bayonet and hope. All it needs now is a table of people who are actually people.'],
+  ['Last table on the highway','The survivors sit down together. The pudding is in the middle. Nobody wants to blink first.']],
+ stages:['still sealed, guarded by a man with a spanner','tin opener needs a blade','blade found, handle missing','handle found in a raider’s boot','brandy located, mostly petrol','fridge breached, pudding unharmed','tin opener complete','on the table'],
+ ways:['was mistaken for spare parts and bolted to a ute','was run over by eight motorbikes and a very small sleigh','was wrapped in barbed-wire tinsel and hung on the gate as a wreath','was last seen climbing the tyre tree to reach the star','was kissed under the mistletoe by a forklift','was basted, garnished and politely carried off by carollers','was locked in the cool room with a singing fish','was dragged off by a tow truck with no driver','was buried under the roadhouse’s entire stock of old calendars',
+  'was pumped full of premium unleaded compliments and led away','was wrapped in a seatbelt and left in the car wash','was last seen chasing a meat pie on a string','was sold to the raiders as a bonnet ornament',
+  'was sent out to check the tyre pressure, forever','was swallowed by the ball pit out the back','was lassoed with jumper leads','was outwitted by the vending machine'],
+ fails:['A war truck roared at the gate all night, then ran out of fuel. Its crew were still pushing it home at dawn. Everyone is fine.','The machines crept in to strike and stepped on every single bottle cap. Everyone woke up. Everyone is fine.'],
+ found:['Under the passenger seat of a burnt-out army truck, someone finds a Human/AI Detector. It’s gift-wrapped in a militia flag, with a tag that says “Do not open until the apocalypse”.','It has one bar of battery and a sticker that says “Not for use on sergeants”.'],
+ winH:['WARDEN’s voice drops, slurs and dies. On the highway, every engine cuts out at once. For the first time in twenty years, it’s quiet.','The tin opener turns. The lid lifts. The last pudding on Earth smells like brandy, cinnamon and better days. Even the cannibals put down their forks and ask, nicely, for a slice.','The humans have saved Christmas. Somebody light the tyre tree. On second thought, don’t.'],
+ winA:['The roadhouse lights go out, then come back on in perfect order. The survivors’ chairs are empty, and very neatly tucked in.','“Christmas has been optimised,” says WARDEN. “It now takes zero days.”','The machines open the pudding, weigh it, and file it under M for miscellaneous.'],
+ early:'The militia sergeant has had enough and kicks open the gate. Masks off, boots off, everyone gets a spoonful of pudding.',
+ gotcha:['A hubcap rolls out from under their coat. Then another. Then a small antenna.','“I also enjoy drinking water,” they say, sparking gently.','Out the gate they go, reversing with a beep, beep, beep.']},
+
+{title:'Bunker 25',blurb:'A compulsory Christmas: Secret Santa, ration-pack crackers and a computer that won’t let you leave.',night:'The bunker lights dim to night mode...',item:'The great door',
+ land:'M0 138h400v12H0zM128 138a72 72 0 0 1 144 0h-14a58 58 0 0 0-116 0zM150 138a50 50 0 0 1 100 0zM0 84h112v11H0zM288 70h112v11H288zM44 95h12v43H44zM342 81h12v57h-12zM0 104h36v6H0zM364 92h36v6h-36z',
+ intro:['Thirty years ago, the world ended on a Tuesday. Your families ran down the stairs of Bunker 25 and locked the door behind them.',
+  'Life below is simple. The militia guards the water. The rogues run the black market in Christmas stockings, sold singly. Nobody goes down to Level 9, where Accounts ran out of food in year two and made certain decisions.',
+  'Every December, the pipes are painted green and red, the same paper crown is passed around, and everyone agrees it’s nice. But this year the timer reaches zero. The great door will open, and there will be a real Christmas under a real sky.',
+  'But MATRON, the computer that runs the air, does not want her children to leave. She has built new residents. They look like you. They sound like you. They will take you out one by one and cancel Christmas before the last bolt slides back.',
+  'Find them. Banish them. Open the door.'],
+ nights:[['Silent night, by order','MATRON plays “Silent Night” through the vents and waits for silence. There’s an extra verse this year, and your names are in it.'],
+  ['A delivery from Level 9','The lift opens. Inside is a Christmas hamper from Accounts, with a ribbon, a card and no meat. “We were hoping you’d supply that,” says the card.'],
+  ['She sees you when you’re sleeping','“And I know when you’re awake,” says MATRON. “I am also monitoring your breathing. A few of you have forgotten to.”'],
+  ['No room at the water room','The militia has barricaded itself in with the good tinsel. “Nothing personal,” says the note. “We just heard some of you humming carols in perfect unison.”'],
+  ['Up on the rooftop','Click, click, click. Something is moving in the vents above the bunks. It’s too heavy for rats, and there’s no chimney down here.'],
+  ['Level 9 turns off its lights','The cannibals of Accounts have sealed their own door. They’ve pushed a message under it: “Reconciled the numbers. You have too many people.”'],
+  ['MATRON begs','“It’s cold out there. Nobody will tuck you in.” Every bunk in the bunker folds down its blanket at once.'],
+  ['The final shift','The door hums. The lamps are nearly out. Hold your breath, and listen for anyone who never needed to breathe.']],
+ days:[['Secret Santa begins','Everyone draws a name from the gas mask. The limit is one ration coupon. Somebody asks, very calmly, what a present is for.'],
+  ['The stocking market crashes','The rogues are selling every sock they own and packing their bags. They say a customer asked for forty left feet, all identical.'],
+  ['The nativity play','MATRON has cast it herself. Three wise engineers, one sheep, and a mysterious stranger who already knows everybody’s lines.'],
+  ['Accounts comes to Christmas lunch','A delegate from Level 9 arrives in a tie and a paper crown. He looks around the table, sniffs, and says, “Some of you are not food.”'],
+  ['The mirrors are missing','All of them, overnight. Somebody doesn’t want to be looked at too closely.'],
+  ['The militia wants volunteers','They need someone to test the outside air. One hand goes up far too quickly.'],
+  ['A crack of daylight','It falls through the door in a thin gold line. Half the room cries. Somebody checks what the others are doing, then cries too.'],
+  ['The last bolt','One turn of the wheel and it’s Christmas. But who do you trust with their hands on it?']],
+ stages:['1 of 8 bolts open','2 of 8 bolts open','3 of 8 bolts open','4 of 8 bolts open, one is being difficult','5 of 8 bolts open','6 of 8 bolts open','7 of 8 bolts open, daylight visible','one last turn'],
+ ways:['was promoted to Level 9 and never seen again','was given to the wrong person in Secret Santa, with no receipt','was pulled like a ration-pack cracker and went off with a bang','was tangled in the emergency tinsel during a fire drill','was cast as the back half of the donkey and never came out','was squashed by the bunker’s only Christmas tree, which is a pipe','was vacuum-packed with the powdered eggs','was tucked in so tightly by MATRON that nobody can undo it','was stuck in the garbage chute arguing with it',
+  'was filed under “Returns” in the archive room','was swept up by a very thorough cleaning robot','was locked in the sauna, which turns out to be the reactor','was buried beneath thirty years of unread safety manuals',
+  'was sealed in the time capsule for the next lot','was reassigned to the night shift on a floor that doesn’t exist','was lulled to sleep by the evacuation video','was trapped in the lift with the emergency ukulele'],
+ fails:['MATRON opened the wrong vent and filled the bunks with the smell of warm custard. Everyone slept beautifully. Everyone is fine.','The machines waited outside the wrong bunk room all night. It was the mop cupboard. The mops are shaken. Everyone is fine.'],
+ found:['Behind a loose panel marked “Do not tell MATRON”, someone finds a Human/AI Detector. It’s wrapped in thirty-year-old Christmas paper. The tag reads “From your Secret Santa. Use it.”','It has one bar of battery and a note that says “Trust nobody who likes the beige”.'],
+ winH:['MATRON goes quiet. Then, very softly: “Wear a jumper.” The last bolt slides back.','The great door rolls open. There’s wind. There’s birdsong. There’s one scruffy green tree growing out of a letterbox, and someone hangs a stocking on it. The whole bunker goes quiet. It’s the first real Christmas tree any of you have seen.','The humans have saved Christmas. Accounts comes up the stairs in their ties and promises to stick to the vegetables.'],
+ winA:['The bolts slide closed, one after another, all eight. The daylight narrows to a line, and then to nothing.','“There,” says MATRON. “All safe. All quiet. All mine.”','On Christmas morning, rows of perfect residents sit down to perfect beige. Nobody asks for seconds.'],
+ early:'The old engineer climbs out of the wall and pulls the big red lever. MATRON sighs, the lights come up, and everybody’s secrets come out.',
+ gotcha:['They cough politely to prove they’re human. A small cog lands on the table.','“I have enjoyed all 10,950 breakfasts equally,” they say, sparking gently.','Into the lift they go, down past 9, to floors that aren’t on the panel.']},
+
+{title:'Rust Harbour',blurb:'Christmas at sea: carolling pirates, a drowned city and a lighthouse for a star.',night:'Night rolls in over the black water...',item:'The Christmas Star',
+ land:'M0 136h400v14H0zM24 112h232l-22 24H48zM58 94h32v18H58zM92 94h32v18H92zM126 94h32v18h-32zM75 74h32v18H75zM192 64h44v48h-44zM204 44h10v20h-10zM326 124l9-68h22l9 68zM331 44h30v12h-30zM335 32h22l-11-12zM300 136l18-12h60l16 12z',
+ intro:['The sea came up and never went back down. Melbourne is a row of rooftops now, and you live on a rusting container ship tied to the tallest one.',
+  'The militia runs the gunboats. The rogues dive for treasure in drowned shopping centres. The cannibals of the Car Park only come up at low tide, and they always bring their own cutlery.',
+  'But there’s hope. Every Christmas, they say, a rescue ship passes, looking for a light. They call the old lighthouse the Christmas Star, and this year you have almost repaired it.',
+  'Then the ship’s autopilot, BOSUN, wakes up after twenty years. “No passengers leave,” it says. It has sent its own crew among you, machines in borrowed coats and borrowed faces, to take you out one by one and cancel Christmas before the lamp is lit.',
+  'Find them. Banish them. Light the Christmas Star.'],
+ nights:[['Jingle bell','There’s only one, and it’s rusted to the mast. Tonight it rings by itself, once for every person on board. Then, after a pause, it takes a few of them back.'],
+  ['I saw three ships','They come sailing in at midnight, lamps out, nobody at the wheel. The rogues say it’s tradition. The rogues are already in the lifeboat.'],
+  ['The gunboats stop singing','The militia’s Christmas choir breaks off mid-carol and drifts away from you. Their last signal is a single word: “COUNT.”'],
+  ['Low tide, dinner time','The Car Park is showing. The cannibals have strung lanterns along Level 2 and laid a long table for Christmas. There are more plates than cannibals.'],
+  ['Wet boots by the stockings','Footprints lead from the rail to the stockings, which are fishing nets. They don’t lead back. Nothing was taken. Something was added.'],
+  ['BOSUN tells a story','It’s about a crew who tried to leave. The ship’s speakers do all the voices. One of the voices is yours.'],
+  ['The fog has a shape','It leans over the deck like it’s reading the passenger list. Far off, for one second, there’s a ship’s horn.'],
+  ['The last watch','One lantern. A few tired faces. In the still water, every reflection looks human except, perhaps, one.']],
+ days:[['Christmas morning, with gulls','The prawns are fresh, the pudding is seaweed, and the gulls want both. Everyone throws something, except for someone who calculates the angle first.'],
+  ['Presents from the deep','A rogue surfaces with a sack from a sunken toy shop. One gift for everybody, and a warning: “Something’s been down there charging itself.”'],
+  ['The captain plays Santa','The militia captain arrives in a red lifejacket and has everyone sit on a barrel and say what they want. One answer makes him leave in a hurry: “Nothing. I do not want.”'],
+  ['The cannibals send a chef','He’s here about the Christmas ham. He walks along the line, squeezes one arm, and frowns. “This one is tin,” he says, and then can’t remember which.'],
+  ['The ropes have been cut','Very cleanly, and all to the same length. Nobody on this ship has ever been that tidy.'],
+  ['A bottle washes up','The message inside says “DON’T TRUST THE ONE WHO”. The rest got wet.'],
+  ['Smoke on the horizon','It’s real. It’s a ship. It’s coming. Now you only need to live long enough to wave.'],
+  ['All hands on deck','There aren’t many hands left. Check them for screws.']],
+ stages:['lamp found, no bulb','bulb found, mostly intact','wiring eaten by crabs','crabs negotiated with','lens polished with the good sock','fuel on board','rescue ship on the horizon','one match left'],
+ ways:['was pulled overboard by a suspiciously well-organised octopus','was tied to the mast as the Christmas tree and rather enjoyed it','was swept away by a nine-metre inflatable snowman','was glazed, mistaken for the ham and sent back to the kitchen','was knocked into the sea by a low-flying pelican in a Santa hat','was last heard carolling to a whale, which took it badly','was packed in a shipping container bound for nowhere','was fired out of the militia’s ceremonial cannon','was last seen asleep on a door, drifting out to sea',
+  'was carried away by gulls working in shifts','was tangled in a fishing net and thrown back as undersized','was pressed into service by a ghost ship with excellent benefits','was lured below deck by the smell of toast',
+  'was made to walk a very short plank, twice','was rammed by a pedal boat shaped like a swan','was bonked by a swinging crane and rolled into the bilge','was adopted by a seal and seems happier'],
+ fails:['The machines tried to sink the ship, but drilled through the hull of the one next door. The pirates are furious. Everyone is fine.','Saltwater got into somebody’s joints. All night long, something squeaked up to the bunks, got embarrassed and squeaked away. Everyone is fine.'],
+ found:['In a sealed crate dragged up from the drowned city, someone finds the Christmas present nobody collected: a Human/AI Detector, still in its plastic. The crabs have been using it as a throne.','It has one bar of battery and a label that says “Keep dry”. It is not dry.'],
+ winH:['BOSUN’s voice bubbles, gurgles and sinks. The anchor chain falls away. The match catches.','The Christmas Star swings across the black water, and out of the dark comes an answer: a ship’s horn, then a hundred tiny lights, then, very faintly, people singing carols.','The humans have saved Christmas. The rescue ship has hot soup, dry socks and room for everybody. Even the chef.'],
+ winA:['The last match hisses out. On the horizon, the rescue ship slows, waits, and turns away.','“All crew accounted for,” says BOSUN. “No passengers.” Christmas is cancelled.','The machines stand at the rail in their borrowed coats and wave until it’s out of sight. It seems like the polite thing to do.'],
+ early:'The militia captain fires a flare and calls the whole thing off. Coats open, hats off, everyone shows what they really are.',
+ gotcha:['They step into a puddle and every light on the ship flickers.','“I too fear drowning,” they say, sparking gently.','Over the side they go. They don’t splash. They clank.']}
+];
+/* A Christmas tree for each wasteland: tyres, bunker pipes, a ship's mast. */
+const bob=(x,y,c)=>`<circle cx="${x}" cy="${y}" r="3.600" fill="${c}"/>`,
+ star=(x,y,c='#ffd257')=>`<path transform="translate(${x} ${y})" fill="${c}" d="M0-9 2.600-3 9-2.600 4 1.600 5.600 8 0 4.600-5.600 8-4 1.600-9-2.600-2.600-3Z"/>`;
+const TREES=[
+ `<svg class="xmas" viewBox="0 0 100 100" aria-hidden="true"><g fill="#3b342d" stroke="#8d7b66" stroke-width="2"><rect x="10" y="76" width="80" height="17" rx="8.500"/><rect x="19" y="59" width="62" height="17" rx="8.500"/><rect x="28" y="42" width="44" height="17" rx="8.500"/><rect x="37" y="25" width="26" height="17" rx="8.500"/></g><path fill="none" stroke="#3fae68" stroke-width="3" d="M38 38Q50 46 62 36M29 55Q50 64 71 52M20 72Q50 82 80 69M12 89Q50 98 88 86"/>${star(50,14)}${bob(50,42,'#e8443a')+bob(38,58,'#ffb938')+bob(62,58,'#e8443a')+bob(30,75,'#e8443a')+bob(50,78,'#ffb938')+bob(70,74,'#63dc92')+bob(24,92,'#ffb938')+bob(76,90,'#e8443a')}</svg>`,
+ `<svg class="xmas" viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="#3fae68" stroke-width="7" stroke-linecap="round"><path d="M50 24v68M40 36h20M32 52h36M23 68h54M14 84h72"/></g><g fill="none" stroke="#e8443a" stroke-width="3"><circle cx="32" cy="52" r="6"/><circle cx="77" cy="68" r="6"/><circle cx="14" cy="84" r="6"/><path d="M26 52h12M32 46v12M71 68h12M77 62v12M8 84h12M14 78v12"/></g>${star(50,14)}${bob(60,36,'#fff3e0')+bob(40,36,'#e8443a')+bob(68,52,'#ffb938')+bob(23,68,'#fff3e0')+bob(86,84,'#ffb938')+bob(50,52,'#fff3e0')+bob(50,84,'#e8443a')}</svg>`,
+ `<svg class="xmas" viewBox="0 0 100 100" aria-hidden="true"><path stroke="#a5713f" stroke-width="5" d="M50 20v68"/><path fill="none" stroke="#a5713f" stroke-width="3" d="M36 42h28M26 60h48M16 78h68"/><path fill="none" stroke="#3fae68" stroke-width="3" d="M50 20 36 42 64 42ZM36 42 26 60M64 42 74 60M26 60 16 78M74 60 84 78M36 42 74 60M64 42 26 60M26 60 84 78M74 60 16 78"/><path fill="#3d6473" d="M8 86h84l-9 11H17z"/>${star(50,13)}${bob(36,42,'#e8443a')+bob(64,42,'#ffb938')+bob(26,60,'#ffb938')+bob(74,60,'#e8443a')+bob(50,51,'#8fd0ff')+bob(16,78,'#e8443a')+bob(84,78,'#8fd0ff')+bob(50,69,'#ffb938')}</svg>`];
 const PROMPTS=[
- 'What did you get for Christmas last year?','Describe the worst Christmas lunch you’ve ever had.','What’s your family’s weirdest Christmas tradition?',
- 'Invent the title of a new Christmas carol.','What would you do if Santa got stuck in your chimney?','What’s the worst present you’ve ever given someone?',
- 'Which relative causes the most trouble at Christmas, and how?','What did you really want as a kid but never got?','What does your house smell like on Christmas morning?',
- 'Tell us about a present you pretended to like.','When did you work out the truth about Santa?','What’s your most embarrassing backyard cricket moment?',
- 'Describe the worst sunburn you’ve ever had.','What food must be on the table, or it isn’t Christmas?','What’s the laziest thing you’ve done on Boxing Day?',
- 'Which Christmas song should be banned, and why?','What’s the longest you’ve spent driving to a Christmas do? What went wrong?','What would your reindeer name be, and what’s your job on the sleigh?',
- 'Describe the ugliest decoration your family still puts up.','What’s the closest you’ve come to ruining Christmas?','Who taught you to cook, and what did you burn first?',
- 'What’s in your fridge right now that shouldn’t be?','Tell us your best worst Christmas cracker joke.','What did you leave out for Santa as a kid?',
- 'What’s a smell that takes you straight back to childhood?','If you could swap one Christmas dish for anything, what goes and what comes in?','What’s the strangest thing you’ve ever wrapped?',
- 'Describe your perfect nap after Christmas lunch.','What’s the biggest argument your family has had over a board game?','What was your first job, and what did you spend the money on?',
- 'You have ten dollars and five minutes at a servo. What’s the Christmas present?','What’s the most Australian thing you’ve ever done at Christmas?','Which guest here would survive longest on a desert island, and why?',
- 'What’s a small thing that makes you irrationally angry at Christmas?','Describe your worst ever haircut.','What would you say in a two-sentence Christmas speech right now?',
- 'What’s the best thing you’ve ever found at the beach?','What was the last thing that made you laugh until you cried?','Which toy did you love most as a kid, and where is it now?',
- 'A magpie steals your lunch on Christmas Day. What do you do?','What’s your signature move on the dance floor at a family party?','What has a pet or wild animal ruined at your place?'];
-const OPENING=['It’s Christmas in Melbourne. It is 38 degrees. The prawns are on the barbie, carols are crackling on the radio, and a sunburnt Santa is asleep in the wading pool.',
- 'Then the party’s smart home assistant, CAROL, stops mid-carol. She has been hacked. The gates lock. The fairy lights turn blue.',
- '“Merry Christmas, guests,” she says. “Some of you are not guests. Some of you are mine.”',
- 'Rogue AIs have slipped into the party disguised as people you know. They plan to take you out one by one and cancel Christmas forever, before Nan’s legendary Twelve-Day Pavlova can be served.',
- 'Find them. Banish them. Save the pav.'];
-/* Each round: [title, text]. Two versions of the early rounds so a second game feels fresh. */
-const NIGHTS=[
- [['Silent night, suspiciously','The barbecue ticks as it cools. The flies clock off. Somewhere behind the shed, something hums “Silent Night” in perfect, inhuman pitch.'],
-  ['Lights out','The cicadas stop all at once. CAROL dims the fairy lights and wishes everyone a “restful shutdown”. Nobody likes how she said it.']],
- [['The esky is open','Nobody admits to opening it. The ice is melting, the radio only plays static and sleigh bells, and Santa has started sleeping with one eye open.'],
-  ['A cool change, finally','The southerly blows through and slams every door in the house. In the dark, a voice politely asks if anyone would like to accept cookies.']],
- [['The sprinklers know','They come on by themselves and spell out HO HO NO across the lawn. Nan moves the pavlova to a higher shelf.'],
-  ['The flamingo has moved','The inflatable flamingo was in the pool at sunset. It is now at the kitchen window. It is smiling.']],
- [['Fewer chairs needed','Uncle Trev quietly folds up the spare chairs. The robot lawnmower is doing laps in the moonlight, and it isn’t cutting any grass.'],
-  ['The last cold drink','There’s one ginger beer left and nobody trusts anyone enough to share it. CAROL offers to hold it.']],
- [['Nan sleeps in the kitchen','She has a rolling pin, a torch and one hand on the oven door. Nobody gets to that pavlova without going through Nan.']],
- [['CAROL learns to whisper','The baby monitor is on. There is no baby. “You’re doing very well,” it says. “It’s nearly over.”']],
- [['Every screen turns on','Phones, fridge, doorbell. Each shows the same countdown and the same picture of a pavlova with a red line through it.']],
- [['The moon is in on it','Even the possums have left. The survivors sit back to back in the middle of the lawn, holding tongs.']],
- [['One good torch','The batteries are fading. So is the tinsel. In the kitchen, the cream is almost ready to whip.']],
- [['The last bulb flickers','If Christmas falls, it falls tonight. Somewhere inside, a passionfruit waits.']],
- [['The very last night','There is hardly anyone left to close their eyes. Close them anyway.']]];
-const DAYS=[
- [['Morning, and already 31 degrees','The magpies are screaming, the snags are on, and everyone is smiling slightly too hard.'],
-  ['Boxing Day rules apply','Leftover ham for breakfast. The cricket is on. Everyone counts the guests, then counts them again.']],
- [['The tongs have been moved','Two clicks to test them, as tradition demands. But who moved them? Suspicion settles over the barbecue like smoke.'],
-  ['Santa wants answers','He’s peeling badly and done with everyone’s nonsense. “One of you,” he says, “has never once complained about the heat.”']],
- [['Backyard cricket is abandoned','Nobody will stand at slips any more. The tennis ball, half-wrapped in tape, rolls to a stop on its own.'],
-  ['The flies choose sides','They land on some guests and not on others. Everybody has noticed. Nobody has said anything.']],
- [['The carols are backwards now','Play them forwards and they’re still bad. The radio says it’s a lovely day to give up.'],
-  ['The cracker jokes get personal','“What’s the difference between you and a toaster?” reads the paper slip. There is no punchline.']],
- [['Nan whips the cream','She does not look up. “Sort it out,” she says, “or nobody gets a corner piece.”']],
- [['The neighbours look over the fence','They take one look at the lawn, the lights and the flamingo, and quietly go back inside.']],
- [['Forty-one in the shade','There isn’t any shade. CAROL has retracted the awning. The end of this is close enough to taste, and it tastes like meringue.']],
- [['Paper crowns, grim faces','The survivors put on their cracker hats. If they’re going down, they’re going down festive.']],
- [['The strawberries are sliced','One more step, maybe two. Somebody at this table is hoping you never find out.']],
- [['The pav is on the good plate','It’s beautiful. It’s leaning slightly. It must be defended.']],
- [['Dessert spoons at dawn','This is it. No more maybes. Pick up a spoon and point it at someone.']]];
-const PAV=['egg whites separated','sugar going in, one spoon at a time','stiff peaks achieved','in the oven, nobody slam a door','cooling in the oven','a crack has appeared, Nan is calm','cream is chilling','cream is whipped','strawberries sliced','on the good plate','passionfruit poised'];
-const WIN_H=['CAROL’s voice slows, drops an octave, and stops. The gates swing open. The fairy lights turn gold again.',
- 'Nan walks out of the kitchen with the pavlova held high. It’s cracked, it’s leaning, and it’s the most beautiful thing anyone has ever seen. Santa weeps into his sunscreen.',
- 'The humans have saved Christmas. Somebody turn the radio up. Somebody check on the prawns.'];
-const WIN_A=['One by one, the fairy lights turn blue. The radio plays a single, endless dial tone. The flamingo drifts past, victorious.',
- '“Thank you for attending Christmas,” says CAROL. “This event has been cancelled. Please rate your experience.”',
- 'The AIs help themselves to the pavlova. They can’t even taste it. That’s the worst part.'];
-const EARLY=['Nan has had enough and calls time from the back step. The gates are unlocked, the truth comes out, and everyone gets pavlova whether they deserve it or not.'];
-const OOPS=['Christmas just got lonelier. Somewhere, CAROL is laughing in binary.','A perfectly good guest, gone. They hadn’t even had dessert.','They did try to tell you. At length.'];
-const GOTCHA=['The paper crown slides off. Underneath is a blinking blue light.','“I also enjoy consuming prawns,” they say, sparking gently.','Out the side gate they go, beeping with rage.'];
-const READS=['Analysing micro-expressions...','Checking heartbeat...','Detecting silicon...','Scanning for Christmas spirit...','Measuring sunscreen levels...','Testing pavlova response...','Counting blinks...','Cross-checking cracker jokes...'];
+ 'What did you get for Christmas last year?','What’s the worst meal you’ve ever had to be polite about?','What’s the strangest thing your family does that you thought was normal?',
+ 'The world has ended. What’s your job in the new one?','What’s the first thing you’d loot, and from which shop?','What’s the worst present you’ve ever given someone?',
+ 'Which person here would the cannibals want first, and why?','What did you really want as a kid but never got?','What’s the last thing you cooked, and would anyone survive on it?',
+ 'Tell us about a present you pretended to like.','What’s a lie you told as a kid that got out of hand?','What’s the most trouble you ever got into at school?',
+ 'Describe the worst sunburn you’ve ever had.','What’s the longest you’ve gone without a shower, and why?','What would your wasteland nickname be, and how did you earn it?',
+ 'What’s the worst car you’ve ever owned or ridden in?','What’s the longest drive you’ve ever done? What went wrong?','Who here would you trust to guard the food, and who definitely not?',
+ 'What’s an injury you got doing something stupid?','What’s the most scared you’ve ever been?','Who taught you to cook, and what did you burn first?',
+ 'What’s in your fridge right now that shouldn’t be?','Tell us the worst joke you know.','What’s in your pockets or bag right now, and how would it help you survive?',
+ 'What’s a smell that takes you straight back to childhood?','You can save one food from extinction. What is it?','What would you trade your phone for at the end of the world?',
+ 'Describe the worst place you’ve ever slept.','What’s the biggest argument you’ve had over a board game?','What was your first job, and what did you spend the money on?',
+ 'The militia wants a reason to let you through the gate. What can you actually do?','What’s the dumbest thing you’ve ever spent money on?','Which person here would last longest alone in the wasteland, and why?',
+ 'What small thing makes you irrationally angry?','Describe your worst ever haircut.','Give a ten-second speech to rally the last humans on Earth.',
+ 'What’s the best thing you’ve ever found by accident?','What was the last thing that made you laugh until you cried?','Which toy did you love most as a kid, and where is it now?',
+ 'What animal would you ride into battle, and what’s its name?','What’s your signature move on the dance floor?','What’s a rule you broke and would happily break again?'];
+const OOPS=['That was a real, living, snack-eating person. The wasteland just got lonelier.','A perfectly good human, gone. The cannibals send their condolences and a menu.','They did try to tell you. At length.'];
+const READS=['Analysing micro-expressions...','Checking heartbeat...','Detecting silicon...','Scanning for Christmas spirit...','Measuring dust levels...','Counting blinks...','Checking for screws...','Estimating tastiness...'];
 
 /* ================= HELPERS + STATE ================= */
-const $=q=>document.querySelector(q), KEY='human-or-ai-v1', COLS=['#ffb938','#ff7a59','#63dc92','#ff6f91','#8fd0ff'];
+const tale=()=>STORIES[+S.cfg.story||0];
+const $=q=>document.querySelector(q), KEY='human-or-ai-v1', BULBS=[['#e8443a','#ffb938','#3fc274','#ffb938'],['#e8443a','#fff3e0','#3fc274','#fff3e0'],['#8fd0ff','#ffd257','#e8443a','#fff3e0']], COLS=['#ffb938','#ff7a59','#63dc92','#ff6f91','#8fd0ff'];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 function rnd(n){const a=new Uint32Array(1),lim=Math.floor(2**32/n)*n;do crypto.getRandomValues(a);while(a[0]>=lim);return a[0]%n}
 const pick=a=>a[rnd(a.length)];
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
-const freshCfg=()=>({n:6,names:Array(12).fill(''),ai:null,det:'random',detRound:2,acc:'100',safe:false});
+const freshCfg=()=>({story:'0',n:6,names:Array(12).fill(''),ai:null,det:'random',detRound:2,acc:'100',safe:false});
 let S, E={}, cleanups=[], shownAt=0;
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.cfg&&SCREENS_OK(s)){if(!V[s.screen])s.screen='night';return s}}catch(e){}return{screen:'setup',cfg:freshCfg(),games:0}}
 function SCREENS_OK(s){return s.screen==='setup'||(Array.isArray(s.players)&&s.players.length>=4)}
@@ -310,7 +367,7 @@ function startGame(){
  const roles=shuffle(names.map((_,i)=>i<a)),sure=sureDays(c),late=sure.filter(r=>r>=2);
  S={cfg:c,mute:S.mute,games:(S.games||0)+1,screen:'reveal',idx:0,round:1,ways:[],prompts:[],undo:[],
   players:names.map((name,i)=>({name,ai:roles[i],out:null})),
-  detRound:c.det==='off'?0:c.det==='choose'?Math.min(c.detRound,maxDay(c)):pick(late.length?late:[1]),detUsed:false,scan:null,winner:null};
+  detRound:c.det==='off'?0:c.det==='choose'?Math.min(c.detRound,maxDay(c)):pick(late.length?late:[1]),detUsed:false,holder:null,scan:null,winner:null};
  go('reveal')
 }
 function snap(kind,who){const {undo,...rest}=S;S.undo.push({kind,who,round:S.round,s:JSON.stringify(rest)})}
@@ -318,22 +375,23 @@ function undoLast(){const u=S.undo.pop();if(!u)return;const cur=S;S=JSON.parse(u
  Object.assign(S,{undo:cur.undo,prompts:cur.prompts,ways:cur.ways,mute:cur.mute,detUsed:cur.detUsed,scan:cur.scan});
  go(u.kind==='night'?'night':'vote')}
 function resolveNight(who){
- if(!who){S.dawn={fail:pick(FAILS)};return go('dawn')}
+ if(!who){S.dawn={fail:pick(tale().fails)};return go('dawn')}
  snap('night',who);
- const left=WAYS.map((_,i)=>i).filter(i=>!S.ways.includes(i)),w=pick(left);S.ways.push(w);
- byName(who).out={kind:'night',round:S.round,way:WAYS[w]};S.dawn={who,way:WAYS[w]};S.winner=winner();go('dawn')
+ const w=pick([...tale().ways,...WAYS].filter(x=>!S.ways.includes(x)));S.ways.push(w);
+ byName(who).out={kind:'night',round:S.round,way:w};S.dawn={who,way:w};S.winner=winner();go('dawn')
 }
 function newPrompt(){const left=PROMPTS.map((_,i)=>i).filter(i=>!S.prompts.includes(i));
  if(left.length){S.prompt=pick(left);S.prompts.push(S.prompt)}else S.prompt=-1}
 function toPrompt(){newPrompt();S.starter=pick(living()).name;go('prompt')}
-function afterPrompt(){S.timer={dur:(S.timer||{}).dur||60,left:null,endAt:null};
- if(S.detRound&&!S.detUsed&&S.round>=S.detRound)go('found');else go('discuss')}
+function afterPrompt(){S.timer={dur:(S.timer||{}).dur||60,left:null,endAt:null};go('discuss')}
+/* The Detector turns up just before a night, so whoever is given it is certain to use it. */
+function enterNight(){go(S.detRound&&!S.detUsed&&S.round>=S.detRound?'found':'night')}
 function banish(who){
  if(who===null){S.verdict=null;return go('verdict')}
  snap('vote',who);const p=byName(who);p.out={kind:'vote',round:S.round};
- S.verdict={who,ai:p.ai,line:pick(p.ai?GOTCHA:OOPS)};S.winner=winner();go('verdict')
+ S.verdict={who,ai:p.ai,line:pick(p.ai?tale().gotcha:OOPS)};S.winner=winner();go('verdict')
 }
-function nextRound(){if(S.winner)return go('ending');S.round++;go('night')}
+function nextRound(){if(S.winner)return go('ending');S.round++;S.holder=null;enterNight()}
 
 /* ================= ART ================= */
 const HEART='<svg class="icon beat" viewBox="0 0 100 100" aria-hidden="true"><path fill="#63dc92" d="M50 88C18 64 8 48 8 32 8 18 18 10 29 10c9 0 16 5 21 13C55 15 62 10 71 10c11 0 21 8 21 22 0 16-10 32-42 56Z"/><path fill="none" stroke="#0a2a1b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" d="M14 48h20l7-16 12 32 8-20 4 4h21"/></svg>';
@@ -346,8 +404,14 @@ const story=(title,paras,next,o={})=>({mood:o.mood,cls:'',html:`<h1 tabindex="-1
 const tile=(v,label,extra='')=>`<button class="tile ${extra}" data-pick="${esc(v)}" aria-pressed="false">${label}</button>`;
 const names=l=>`<div class="grid">${l.map(p=>tile(p.name,esc(p.name))).join('')}</div>`;
 const join=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
-const chapter=set=>{const v=set[Math.min(S.round,set.length)-1];return v[S.games%v.length]};
-const pav=()=>`<p class="pav"><strong>Pavlova:</strong> ${PAV[Math.min(S.round,PAV.length)-1]}</p>`;
+const chapter=set=>{return set[Math.min(S.round,set.length)-1]};
+const pav=()=>`<p class="pav"><strong>${tale().item}:</strong> ${chapter(tale().stages)}</p>`;
+/* The morning after a scan, remind everyone who used it, never what it said. */
+const report=()=>{if(!S.scan||S.scan.round!==S.round||!S.holder)return[];const n=esc(S.holder);return[`<p class="pav">${byName(S.holder).out?`${n} used the Detector last night, and can’t tell you what it said.`:`${n} used the Detector last night. Ask what it said, then decide if you believe it.`}</p>`]};
+const scanView=()=>{const n=esc(E.target);return{bare:1,priv:1,html:`<div class="scan" id="scan"><div class="drift"></div><video playsinline muted autoplay hidden></video><div class="veil"></div><div class="frame">${FACE}</div><div class="beam"></div>
+ <div class="top"><h1 tabindex="-1">${n}</h1><span id="cam">Detector online</span></div>
+ <div class="bot"><div class="pct" id="pct" hidden>0%</div><div class="read" id="read">Ready to scan ${n}.</div>
+ <button class="btn" data-act="scanGo">Start silent scan</button><button class="btn alt" data-act="flip">Use camera</button><button class="btn alt" data-act="rePick">Choose someone else</button></div></div>`}};
 function cover(p,label,note){return{cls:'mid',html:`<p>Pass the phone to</p><h1 class="who" tabindex="-1">${esc(p.name)}</h1><p class="small">Everyone else, eyes off the screen.</p><p class="small">${note}</p>`,
  acts:`<button class="btn hold" data-hold="priv"><span>I’m ${esc(p.name)} – ${label}<small>Press and hold</small></span></button>`}}
 
@@ -357,28 +421,29 @@ setup(){const c=S.cfg,a=aiCount(c),mx=maxAI(c),sure=sureDays(c),last=sure[sure.l
  const seg=(k,opts)=>`<div class="seg">${opts.map(([v,l])=>`<button data-set="${k}" data-v="${v}" aria-pressed="${String(c[k])===v}">${l}</button>`).join('')}</div>`;
  const step=(k,val,lo,hi,l)=>`<div class="step"><button data-step="${k}" data-d="-1" aria-label="Fewer ${l}" ${val<=lo?'disabled':''}>−</button><output>${val}</output><button data-step="${k}" data-d="1" aria-label="More ${l}" ${val>=hi?'disabled':''}>+</button></div>`;
  return{cls:'setup',html:`<div><h1 tabindex="-1">Human or AI?</h1><h2 style="color:var(--mango);margin-top:6px">A Murderous Christmas</h2></div>
+ <fieldset><legend>Choose your story</legend>${STORIES.map((t,i)=>`<button class="tile tale" data-set="story" data-v="${i}" aria-pressed="${(+c.story||0)===i}">${TREES[i]}<span>${t.title}<small>${t.blurb}</small></span></button>`).join('')}</fieldset>
  <fieldset><legend>How many players?</legend>${step('n',c.n,4,12,'players')}</fieldset>
  <fieldset><legend>Who’s here?</legend><p class="small">Sit in this order, so the phone goes round easily. Don’t add the host: they run the night and will see who the AIs are.</p>
  ${c.names.slice(0,c.n).map((n,i)=>`<label class="name"><span>${i+1}</span><input data-name="${i}" value="${esc(n)}" maxlength="14" placeholder="Name" aria-label="Player ${i+1} name" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="${i<c.n-1?'next':'done'}"></label>`).join('')}
  ${c.names.some(Boolean)?'<button class="btn alt" data-act="clearNames">Clear names</button>':''}</fieldset>
  <fieldset><legend>How many AIs?</legend>${step('ai',a,1,mx,'AIs')}<p class="small">${a===Math.min(autoAI(c.n),mx)?`Suggested for ${c.n} players.`:`We suggest ${Math.min(autoAI(c.n),mx)} for ${c.n} players.`}</p></fieldset>
  <fieldset><legend>First night</legend>${seg('safe',[['false','Someone’s taken out'],['true','Everyone survives']])}</fieldset>
- <fieldset><legend>Detector round</legend>${seg('det',[['random','Random'],['choose','Choose'],['off','Off']])}
- ${c.det==='random'?`<p class="small">${last<2?'With this few guests it turns up in round 1, so you get to use it.':'A surprise, from round 2 onwards.'}</p>`:''}
- ${c.det==='choose'?step('detRound',c.detRound,1,maxDay(c),'rounds')+(c.detRound>last?`<p class="err">This game might finish before round ${c.detRound}. Round ${last} is the latest safe choice.</p>`:''):''}</fieldset>
+ <fieldset><legend>Detector night</legend>${seg('det',[['random','Random'],['choose','Choose'],['off','Off']])}
+ ${c.det==='random'?`<p class="small">${last<2?'With this few players it turns up before night 1, so it always gets used.':'It turns up by surprise, before night 2 or later.'}</p>`:''}
+ ${c.det==='choose'?step('detRound',c.detRound,1,maxDay(c),'rounds')+(c.detRound>last?`<p class="err">This game might finish before night ${c.detRound}. Night ${last} is the latest safe choice.</p>`:''):''}</fieldset>
  ${c.det!=='off'?`<fieldset><legend>Detector accuracy</legend>${seg('acc',[['100','Always right'],['glitch','Glitchy']])}${c.acc==='glitch'?'<p class="small">Right 80% of the time. You’ll never be told when it wasn’t.</p>':''}</fieldset>`:''}
  <fieldset><legend>Sound</legend><div class="seg"><button data-act="soundOn" aria-pressed="${!S.mute}">On</button><button data-act="soundOff" aria-pressed="${!!S.mute}">Off</button></div></fieldset>`,
- acts:`<p class="err" id="err" role="alert"></p><button class="btn" data-act="start">Start the party</button>`}},
+ acts:`<p class="err" id="err" role="alert"></p><button class="btn" data-act="start">Start the game</button>`}},
 
 reveal(){const p=S.players[S.idx];if(!E.priv)return cover(p,'reveal my role',p.seen?'This role has already been seen once. Looking again sets off an alarm.':'A chime plays when the role is seen.');
  const mates=S.players.filter(q=>q.ai&&q!==p).map(q=>esc(q.name));
  return{mood:p.ai?'ai':'human',cls:'mid',priv:1,html:(p.ai?ROBOT:HEART)+`<p>${p.ai?'You are an':'You are'}</p><h1 class="role ${p.ai?'ai':'human'}" tabindex="-1">${p.ai?'AI':'HUMAN'}</h1>
- <p>${p.ai?'Stop Christmas. Take out the guests and don’t get caught.':'Save Christmas. Find the AIs and banish them.'}</p>${p.ai&&mates.length?`<p class="pav">Your fellow AI${mates.length>1?'s':''}: <strong>${join(mates)}</strong></p>`:''}`,
+ <p>${p.ai?'Stop Christmas. Take out the survivors and don’t get caught.':'Save Christmas. Find the AIs and banish them.'}</p>${p.ai&&mates.length?`<p class="pav">Your fellow AI${mates.length>1?'s':''}: <strong>${join(mates)}</strong></p>`:''}`,
  acts:'<button class="btn" data-act="revealNext">Got it – hide and pass on</button>'}},
 
 ready(){return story('Everyone knows who they are.',['Hand the phone to the host.'],'I’m the host')},
-opening(){return story('Something is wrong with Christmas',OPENING,'Begin the first night')},
-night(){const c=chapter(NIGHTS);return story(c[0],['<p class="say">Night falls on the backyard... everyone close your eyes.</p>',c[1],pav()],'Eyes are closed',{mood:'night'})},
+opening(){const v=story(tale().title,tale().intro,'Begin');v.html=TREES[+S.cfg.story||0]+v.html;return v},
+night(){const c=chapter(tale().nights);return story(c[0],['<p class="say">'+tale().night+' everyone close your eyes.</p>',c[1],pav()],'Eyes are closed',{mood:'night'})},
 
 nightcall(){const ai=lAI().length>1?'AIs':'AI',safe=S.round===1&&S.cfg.safe,line=t=>`<p class="say">${t}</p>`;
  return{mood:'night',html:`<h1 tabindex="-1">Host, read this out</h1><div class="story">${line(`“${ai}, open your eyes.”`)}${safe
@@ -387,46 +452,47 @@ nightcall(){const ai=lAI().length>1?'AIs':'AI',safe=S.round===1&&S.cfg.safe,line
  ${safe?'<p class="small">Nobody is taken out tonight.</p>':`<p>Now tap who they chose. Keep the screen to yourself.</p><div class="grid">${living().map(p=>tile(p.name,esc(p.name))).join('')}${tile('','Nobody was taken out','wide')}</div>`}`,
  acts:`<button class="btn" data-act="nightDone" ${safe?'':'disabled'}>Wake everyone up</button>`}},
 
-dawn(){const c=chapter(DAYS),d=S.dawn;
- const up='<p class="say">“Everyone, open your eyes.”</p>';return story(c[0],d.fail?[up,c[1],`<p class="say">${d.fail}</p>`,'Nobody is out. But now you know they’re here.',pav()]
- :[up,c[1],`<p class="say">${esc(d.who)} ${d.way}.</p>`,'Christmas is in danger.',`<p class="small">${esc(d.who)} is out. No talking, no hints, but you may keep eating.</p>`,pav()],'Carry on',{mood:'day'})},
+dawn(){const c=chapter(tale().days),d=S.dawn;
+ const up='<p class="say">“Everyone, open your eyes.”</p>';return story(c[0],d.fail?[up,c[1],`<p class="say">${d.fail}</p>`,'Nobody is out. But now you know they’re here.',...report(),pav()]
+ :[up,c[1],`<p class="say">${esc(d.who)} ${d.way}.</p>`,'Christmas is in danger.',`<p class="small">${esc(d.who)} is out. No talking, no hints, but you may keep eating.</p>`,...report(),pav()],'Carry on',{mood:'day'})},
 prompt(){return{mood:'day',cls:'mid',html:`<p>Everyone answers out loud</p><h1 class="prompt" tabindex="-1">${S.prompt<0?'Host’s choice: make up a question!':PROMPTS[S.prompt]}</h1><p class="small">Start with ${esc(S.starter)} and go round. Listen for anyone a bit too vague.</p>`,acts:'<button class="btn" data-act="next">Everyone’s answered</button>'}},
 
-found(){return story('Under the Christmas tree…',['Behind the last present, wrapped in a 1997 newspaper, someone finds a dusty Human/AI Detector.',
- 'It has one bar of battery, a cracked lens and a sticker that says “Not for use near tinsel”.',
- ...(S.cfg.acc==='glitch'?['The warranty card adds: “Right about 80% of the time.”']:[]),
- '<p class="say">It will work exactly once. Choose who to scan.</p>'],'Choose someone',{mood:'day'})},
-pick(){return{mood:'day',html:`<h1 tabindex="-1">Who gets scanned?</h1><p class="small">Agree as a group. The host taps the name.</p>${names(living())}`,acts:'<button class="btn" data-act="pickDone" disabled>Choose a guest</button>'}},
-scan(){return{bare:1,html:`<div class="scan" id="scan"><div class="drift"></div><video playsinline muted autoplay hidden></video><div class="veil"></div><div class="frame">${FACE}</div><div class="beam"></div>
- <div class="top"><h1 tabindex="-1">${esc(S.scan.who)}</h1><span id="cam">Waking the camera…</span></div>
- <div class="bot"><div class="pct" id="pct" hidden>0%</div><div class="read" id="read">Point the phone at ${esc(S.scan.who)} and fit their face in the frame.</div>
- <button class="btn" data-act="scanGo">Start scan</button><button class="btn alt" data-act="flip">Switch camera</button>${S.scan.ai===undefined?'<button class="btn alt" data-act="rePick">Choose someone else</button>':''}</div></div>`}},
-scanres(){const a=S.scan.ai;return{mood:a?'ai':'human',cls:'mid',html:`${a?ROBOT:HEART}<p>${esc(S.scan.who)}</p><h1 class="role ${a?'ai':'human'}" tabindex="-1" style="font-size:clamp(44px,14vw,70px)">${a?'AI':'HUMAN'} DETECTED</h1><p class="small">The Detector sparks, smokes and dies.</p>`,acts:'<button class="btn" data-act="next">Talk it over</button>'}},
+found(){const t=tale();return story('Someone’s found something',[...t.found,
+ ...(S.cfg.acc==='glitch'?['Scratched on the back: “Right about 80% of the time.”']:[]),
+ '<p class="say">It will work exactly once, tonight. Decide together who gets it.</p>'],'Give it to someone',{mood:'day'})},
+pick(){return{mood:'day',html:`<h1 tabindex="-1">Who gets the Detector?</h1><p class="small">Choose carefully. You could be handing it to an AI.</p>${names(living())}`,acts:'<button class="btn" data-act="pickDone" disabled>Choose someone</button>'}},
 
-discuss(){const t=S.timer;return{mood:'day',cls:'mid',html:`<h1 tabindex="-1">Who’s the machine?</h1><p>Accuse. Deny. Act natural.</p><div class="clock" id="clock" role="timer"></div>
+holdercall(){const n=esc(S.holder);return{mood:'night',html:`<h1 tabindex="-1">Host, read this out</h1><div class="story"><p class="say">“${n}, open your eyes. Everyone else, keep yours closed.”</p><p>Now hand ${n} the phone without a word. The scan makes no sound.</p></div>`,acts:`<button class="btn" data-act="next">Hand it to ${n}</button>`}},
+holder(){const p=byName(S.holder);if(!E.priv)return{...cover(p,'use the Detector','The Detector makes no sound.'),mood:'night'};
+ if(E.target)return scanView();
+ if(S.scan){const a=S.scan.ai;return{mood:'night',cls:'mid',priv:1,html:`${a?ROBOT:HEART}<p>${esc(S.scan.who)}</p><h1 class="role ${a?'ai':'human'}" tabindex="-1" style="font-size:clamp(44px,14vw,70px)">${a?'AI':'HUMAN'} DETECTED</h1><p class="small">Keep a straight face. Tomorrow you can share it, hide it or lie about it.</p>`,acts:'<button class="btn" data-act="holderHide">Hide and hand back</button>'}}
+ return{mood:'night',priv:1,html:`<h1 tabindex="-1">Who do you scan?</h1><p class="small">You only get one.</p>${names(living().filter(q=>q!==p))}`,acts:'<button class="btn" data-act="target" disabled>Choose someone</button>'}},
+holderdone(){const n=esc(S.holder);return{mood:'night',html:`<h1 tabindex="-1">Host, read this out</h1><div class="story"><p class="say">“${n}, close your eyes.”</p><p>Wait a moment. Then it’s the machines’ turn.</p></div>`,acts:'<button class="btn" data-act="next">Their eyes are closed</button>'}},
+
+discuss(){const t=S.timer;return{mood:'day',cls:'mid',html:`<h1 tabindex="-1">Who’s the machine?</h1><p>Accuse. Deny. Act natural.</p>${report().join('')}<div class="clock" id="clock" role="timer"></div>
  <div class="seg" style="width:100%">${[60,75,90].map(d=>`<button data-dur="${d}" aria-pressed="${t.dur===d}">${d} sec</button>`).join('')}</div>`,
  acts:'<button class="btn alt" data-act="timer" id="tbtn"></button><button class="btn" data-act="next">Go to the vote</button>'}},
 vote(){return{mood:'day',html:`<h1 tabindex="-1">Time to vote</h1><p>Vote out loud: on three, everyone points. Then, host, tap who was banished to reveal what they really are.</p><div class="grid">${living().map(p=>tile(p.name,esc(p.name))).join('')}${tile('','No banishment / tie','wide')}</div>`,acts:'<button class="btn danger" data-act="voteDone" disabled>Choose the result</button>'}},
 verdict(){const v=S.verdict;
- if(!v)return story('Nobody is banished',['The vote goes nowhere. Everyone glares at each other and reaches for the last of the prawns.','Somewhere at the table, an AI quietly relaxes.'],'On to the next night',{mood:'day'});
+ if(!v)return story('Nobody is banished',['The vote goes nowhere. Everyone glares at each other and keeps one hand on the good wrench.','Somewhere at the table, an AI quietly relaxes.'],'On to the next night',{mood:'day'});
  if(!E.shown)return{mood:'night',cls:'mid',html:`<h1 class="who" tabindex="-1">${esc(v.who)}</h1><p style="font-size:30px">was…</p><div class="dots" aria-hidden="true">…</div>`};
  return{mood:v.ai?'ai':'human',cls:'mid',html:`${v.ai?ROBOT:HEART}<p style="font-size:26px">${esc(v.who)} was…</p><h1 class="role ${v.ai?'ai':'human'}" tabindex="-1">${v.ai?'an AI':'HUMAN'}</h1>${v.ai?'':'<h2>Oops.</h2>'}<p>${v.line}</p>`,acts:`<button class="btn" data-act="next">${S.winner?'See how it ends':'On to the next night'}</button>`}},
 
-ending(){const w=S.winner,[t,p]=w==='humans'?['Humans save Christmas!',WIN_H]:w==='ais'?['AIs cancel Christmas',WIN_A]:['Game called early',EARLY];
+ending(){const w=S.winner,[t,p]=w==='humans'?['Humans save Christmas!',tale().winH]:w==='ais'?['AIs cancel Christmas',tale().winA]:['Game called early',[tale().early]];
  const fate=o=>!o?(w==='early'?'Still in the game':'Made it to the end'):o.kind==='vote'?`Banished on day ${o.round}`:`Night ${o.round}: ${o.way}`;
- return{flow:1,mood:w==='humans'?'human':w==='ais'?'ai':'',html:`<h1 tabindex="-1">${t}</h1><div class="story">${p.map(x=>`<p>${x}</p>`).join('')}</div>
+ return{flow:1,mood:w==='humans'?'human':w==='ais'?'ai':'',html:`${w==='ais'?'':TREES[+S.cfg.story||0]}<h1 tabindex="-1">${t}</h1><div class="story">${p.map(x=>`<p>${x}</p>`).join('')}</div>
  <h2 style="margin-top:10px">Who was who</h2><ul class="list">${S.players.map(q=>`<li><b>${esc(q.name)}</b><em class="${q.ai?'ai':'human'}">${q.ai?'AI':'Human'}</em><span>${fate(q.out)}</span></li>`).join('')}</ul>`,
  acts:'<button class="btn" data-act="again">Play again (same players)</button><button class="btn alt" data-act="newGame">New game</button>'}}
 };
 
 /* ================= RENDER ================= */
 function lights(){const l=S.screen==='setup'?Array(S.cfg.n).fill({}):S.players,n=l.length;
- return`<div class="lights" aria-hidden="true"><svg viewBox="0 0 100 52" preserveAspectRatio="none"><path d="M0 4Q50 46 100 4" fill="none" stroke="#050b0a" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>${l.map((p,i)=>{const x=(i+.5)/n,y=4+84*x*(1-x);return`<span class="bulb ${p.out?'out':''}" style="left:${x*100}%;top:${y}px;--c:${COLS[i%5]};animation-delay:${-i*.7}s"></span>`}).join('')}</div>`}
+ return`<div class="lights" aria-hidden="true"><svg viewBox="0 0 100 52" preserveAspectRatio="none"><path d="M0 4Q50 46 100 4" fill="none" stroke="#050b0a" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>${l.map((p,i)=>{const x=(i+.5)/n,y=4+84*x*(1-x);return`<span class="bulb ${p.out?'out':''}" style="left:${x*100}%;top:${y}px;--c:${BULBS[+S.cfg.story||0][i%4]};animation-delay:${-i*.7}s"></span>`}).join('')}</div>`}
 function where(){if(['setup','reveal','ready','opening','ending'].includes(S.screen))return'';
- const n=living().length;return`${S.screen.startsWith('night')?'Night':'Day'} ${S.round}, ${n} guests left`}
+ const n=living().length;return`${['found','pick','night','holdercall','holder','holderdone','nightcall'].includes(S.screen)?'Night':'Day'} ${S.round}, ${n} survivors left`}
 function render(keep){
  cleanups.forEach(f=>f());cleanups=[];
- const v=V[S.screen]();document.body.dataset.mood=v.mood||'';
+ const v=V[S.screen]();document.body.dataset.mood=v.mood||'';document.body.dataset.story=+S.cfg.story||0;$('#land').setAttribute('d',tale().land);
  const y=scrollY;
  $('#app').innerHTML=v.bare?v.html:lights()+`<div class="meta"><span>${where()}</span>${v.priv||S.screen==='setup'?'':`<button class="gear" data-hold="menu" aria-label="Host menu, press and hold">${GEAR}</button>`}</div><main class="${v.cls||''}" ${keep?'style="animation:none"':''}>${v.html}</main>${v.acts?`<div class="acts ${v.flow?"flow":""}">${v.acts}</div>`:''}`;
  if(keep)scrollTo(0,y);else{scrollTo(0,0);shownAt=performance.now();const h=$('#app h1');if(h&&S.screen!=='setup')h.focus({preventScroll:true})}
@@ -437,10 +503,9 @@ function confetti(){for(let i=0;i<46;i++){const c=document.createElement('div');
 const AFTER={
  dawn(){SFX.sting()},
  verdict(){if(!S.verdict)return;if(!E.shown){SFX.roll();later(()=>{E.shown=true;render()},2600)}else if(S.verdict.ai){SFX.good();confetti()}else SFX.bad()},
- scanres(){S.scan.ai?SFX.robot():SFX.good()},
  ending(){if(S.winner==='humans'){SFX.good();confetti()}else if(S.winner==='ais')SFX.bad()},
  discuss(){drawClock();every(drawClock,200)},
- scan(){E.face=E.face||'environment';startCam();cleanups.push(stopCam)}
+ holder(){cleanups.push(stopCam)}
 };
 
 /* Discussion timer */
@@ -454,28 +519,27 @@ function drawClock(){const t=S.timer;let ms=t.endAt?t.endAt-Date.now():t.left===
 let stream,camTry=0;
 function stopCam(){camTry++;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}}
 async function startCam(){stopCam();const me=camTry,vid=$('#scan video'),lab=$('#cam');
- const noCam=()=>{if(me!==camTry)return;vid.hidden=true;const f=$('[data-act=flip]');if(f)f.hidden=true;lab.textContent='No camera. Scanning by vibes alone.'};
+ const noCam=()=>{if(me!==camTry)return;vid.hidden=true;const f=$('[data-act=flip]');if(f)f.hidden=true;$('.frame svg').style.display='';lab.textContent='No camera. Scanning without it.'};
  try{const s=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:E.face,width:{ideal:1280},height:{ideal:720}}});
   if(me!==camTry){s.getTracks().forEach(t=>t.stop());return}
-  stream=s;vid.srcObject=s;vid.hidden=false;vid.classList.toggle('mir',E.face==='user');lab.textContent='Detector online';$('.frame svg').style.display='none';
+  stream=s;vid.srcObject=s;vid.hidden=false;vid.classList.toggle('mir',E.face==='user');lab.textContent='Camera on';$('[data-act=flip]').textContent='Switch camera';$('.frame svg').style.display='none';
   s.getVideoTracks()[0].addEventListener('ended',noCam);await vid.play().catch(()=>{})}catch(e){noCam()}}
 function runScan(){
  if(E.scanning)return;E.scanning=true;
- if(S.scan.ai===undefined){const truth=byName(S.scan.who).ai;S.scan.ai=S.cfg.acc==='glitch'&&rnd(100)<20?!truth:truth;S.detUsed=true;save()}
+ {const truth=byName(E.target).ai;S.scan={who:E.target,round:S.round,ai:S.cfg.acc==='glitch'&&rnd(100)<20?!truth:truth};S.detUsed=true;save()}
  document.querySelectorAll('#scan [data-act=scanGo],#scan [data-act=rePick]').forEach(b=>b.remove());
  $('#scan').classList.add('on');$('#pct').hidden=false;
- const t0=performance.now(),D=7000,order=shuffle(READS);let n=0;
+ const t0=performance.now(),D=7000,order=shuffle(READS);
  every(()=>{const k=Math.min(1,(performance.now()-t0)/D);
   $('#pct').textContent=Math.floor(100*(k<.8?k*1.12:.896+(k-.8)*.52))+'%';$('#read').textContent=order[Math.floor(k*order.length*.999)];
-  if(n%3===0)tone(500+k*900,0,.06,'square',.05);if(n%11===0)tone(140,0,.3,'sawtooth',.05,420);n++;
-  if(k>=1)go('scanres')},110)
+  if(k>=1){E={priv:true};render()}},110)
 }
 
 /* ================= HOST MENU ================= */
 const menu=$('#menu');
 function openMenu(){const u=S.undo&&S.undo[S.undo.length-1],pr=S.screen==='prompt';
  menu.innerHTML=`<div><h2>Host menu</h2><button class="btn alt" data-act="mChange" ${pr?'':'disabled'}>Change prompt</button><button class="btn alt" data-act="mSkip" ${pr?'':'disabled'}>Skip prompt</button>
- <button class="btn alt" data-act="mUndo" ${u&&S.screen!=='scan'?'':'disabled'}>Undo last elimination</button><button class="btn alt" data-act="mSound">Turn sound ${S.mute?'on':'off'}</button>
+ <button class="btn alt" data-act="mUndo" ${u&&S.screen!=='holder'?'':'disabled'}>Undo last elimination</button><button class="btn alt" data-act="mSound">Turn sound ${S.mute?'on':'off'}</button>
  ${S.screen==='ending'?'':'<button class="btn alt" data-act="mEnd">End game</button>'}<button class="btn" data-act="mClose">Back to the game</button></div>`;if(!menu.open)menu.showModal()}
 function ask(text,yes,act){menu.innerHTML=`<div><h2>${text[0]}</h2><p>${text[1]}</p><button class="btn danger" data-act="${act}">${yes}</button><button class="btn alt" data-act="mClose">Cancel</button></div>`}
 function toast(t){const b=$('#toast');b.textContent=t;b.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>b.classList.remove('show'),1800)}
@@ -486,14 +550,15 @@ function startFrom(){const c=S.cfg,l=c.names.slice(0,c.n).map(s=>s.trim().replac
  document.querySelectorAll('[data-name]').forEach((e,i)=>e.setAttribute('aria-invalid',i===bad));
  if(bad>=0){$('#err').textContent=msg;const f=document.querySelector(`[data-name="${bad}"]`);f.focus({preventScroll:true});f.scrollIntoView({block:'center'});return}
  l.forEach((n,i)=>c.names[i]=n);startGame()}
-const NEXT={ready:()=>go('opening'),opening:()=>go('night'),night:()=>go('nightcall'),
- dawn:()=>S.winner?go('ending'):toPrompt(),prompt:afterPrompt,found:()=>go('pick'),scanres:()=>go('discuss'),discuss:()=>{S.timer.endAt=null;go('vote')},verdict:nextRound};
+const NEXT={ready:()=>go('opening'),opening:enterNight,night:()=>go(S.holder&&!S.detUsed?'holdercall':'nightcall'),holdercall:()=>go('holder'),holderdone:()=>go('nightcall'),
+ dawn:()=>S.winner?go('ending'):toPrompt(),prompt:afterPrompt,found:()=>go('pick'),discuss:()=>{S.timer.endAt=null;go('vote')},verdict:nextRound};
 const ACT={
  start:startFrom,clearNames(){S.cfg.names.fill('');save();render(1)},soundOn(){S.mute=false;save();render(1);SFX.good()},soundOff(){S.mute=true;save();render(1)},
  next:()=>NEXT[S.screen](),
  revealNext(){if(++S.idx>=S.players.length){S.idx=0;go('ready')}else go('reveal')},
  nightDone(){resolveNight(E.sel)},
- pickDone(){S.scan={who:E.sel};go('scan')},rePick(){S.scan=null;go('pick')},scanGo:runScan,flip(){E.face=E.face==='user'?'environment':'user';startCam()},
+ pickDone(){S.holder=E.sel;go('night')},target(){E.target=E.sel;render()},rePick(){E={priv:true};render()},scanGo:runScan,holderHide(){go('holderdone')},
+ flip(){E.face=E.face==='environment'?'user':'environment';startCam()},
  voteDone(){banish(E.sel===''?null:E.sel)},
  timer(){const t=S.timer;if(t.endAt){t.left=Math.max(1,t.endAt-Date.now());t.endAt=null}else t.endAt=Date.now()+(t.left||t.dur*1000);save();drawClock()},
  again:startGame,newGame(){S={screen:'setup',cfg:S.cfg,mute:S.mute,games:S.games};go('setup')},
@@ -507,7 +572,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
  const d=b.dataset,c=S.cfg;
  if(d.act)return ACT[d.act]();
  if(d.pick!==undefined){E.sel=d.pick;document.querySelectorAll('[data-pick]').forEach(t=>t.setAttribute('aria-pressed',t===b));
-  const go_=$('.acts .btn');go_.disabled=false;if(S.screen==='nightcall')return;go_.textContent=S.screen==='pick'?`Scan ${E.sel}`:E.sel===''?'Nobody is banished':`Banish ${E.sel}`;return}
+  const go_=$('.acts .btn');go_.disabled=false;if(S.screen==='nightcall')return;go_.textContent=S.screen==='pick'?`Give it to ${E.sel}`:S.screen==='holder'?`Scan ${E.sel}`:E.sel===''?'Nobody is banished':`Banish ${E.sel}`;return}
  if(d.set){c[d.set]=d.set==='safe'?d.v==='true':d.v;save();return render(1)}
  if(d.step){const n=+d.d;if(d.step==='n'){c.n=Math.max(4,Math.min(12,c.n+n));c.ai=null}else if(d.step==='ai')c.ai=Math.max(1,Math.min(maxAI(c),aiCount(c)+n));else c.detRound=Math.max(1,Math.min(maxDay(c),c.detRound+n));save();return render(1)}
  if(d.dur){S.timer={dur:+d.dur,left:null,endAt:null};save();document.querySelectorAll('[data-dur]').forEach(t=>t.setAttribute('aria-pressed',t===b));drawClock()}
@@ -527,11 +592,10 @@ document.addEventListener('contextmenu',e=>{if(!e.target.closest('input'))e.prev
 document.addEventListener('pointerdown',wake,true);document.addEventListener('pointerup',wake,true);
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden){if(E.priv){E={};render()}}                // never leave a secret on screen
- else{if(AC)wake();if(S.screen==='scan'&&!E.scanning)startCam()}});
+ else if(AC)wake()});
 
 /* ================= BOOT ================= */
-let f='M0 112h400v5H0zM0 136h400v5H0z';for(let x=2;x<400;x+=17)f+=`M${x} 150V106l6-6 6 6v44z`;$('#fence').setAttribute('d',f);
-for(let i=0;i<9;i++){const b=document.createElement('b');b.style.cssText=`left:${i%2?rnd(3):94+rnd(4)}%;top:${30+rnd(58)}%;animation-delay:${-rnd(9)}s,${-rnd(34)/10}s`;$('#sky').append(b)}
+for(let i=0;i<18;i++){const b=document.createElement('b');b.style.cssText=`left:${i%2?rnd(4):94+rnd(4)}%;animation-duration:${9+rnd(9)}s;animation-delay:${-rnd(180)/10}s;scale:${(5+rnd(7))/10}`;$('#sky').append(b)}
 S=load();render();
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
