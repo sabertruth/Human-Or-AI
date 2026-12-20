@@ -1,0 +1,543 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Human or AI? A Murderous Christmas</title>
+<meta name="description" content="A pass-the-phone Christmas murder mystery for 4 to 12 guests.">
+<meta name="theme-color" content="#0b1714">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Human or AI?">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{
+  --ink:#0b1714; --panel:rgba(8,20,18,.72); --line:rgba(255,243,224,.2);
+  --cream:#fff3e0; --dim:#c9c6b4; --mango:#ffb938; --prawn:#ff7a59;
+  --human:#63dc92; --ai:#62ccff;
+  --sky1:#0b1714; --sky2:#17322b; --glow:#8a3b22;
+  --serif:Georgia,"Noto Serif","Times New Roman",serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,Menlo,"Roboto Mono",Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html{background:var(--ink);color-scheme:dark;-webkit-text-size-adjust:100%}
+body{font:400 20px/1.45 var(--sans);color:var(--cream);min-height:100vh;min-height:100dvh;overflow-x:hidden;
+  overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input{-webkit-user-select:text;user-select:text}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+h1,h2{font-family:var(--serif);font-weight:700;line-height:1.1;text-wrap:balance;overflow-wrap:anywhere;outline:none}
+h1{font-size:clamp(34px,10.5vw,48px)}
+h2{font-size:26px}
+
+/* Backyard at dusk */
+#sky{position:fixed;inset:0;z-index:-1;overflow:hidden;background:linear-gradient(var(--sky1),var(--sky2) 62%,var(--glow) 112%)}
+#sky i{position:absolute;inset:0;opacity:0;transition:opacity 1s}
+#sky .n{background:linear-gradient(#080d22,#16204a 65%,#34345c)}
+#sky .d{background:linear-gradient(#1c2a2c,#5a3327 68%,#b85a2c 112%)}
+#sky .h{background:radial-gradient(circle at 50% 36%,#1f7a4a,#0a2a1b 72%)}
+#sky .a{background:radial-gradient(circle at 50% 36%,#125a86,#061826 72%)}
+body[data-mood=night] #sky .n,body[data-mood=day] #sky .d,body[data-mood=human] #sky .h,body[data-mood=ai] #sky .a{opacity:1}
+#sky b{position:absolute;width:5px;height:5px;border-radius:50%;background:#ffe2a0;box-shadow:0 0 10px 2px rgba(255,200,90,.6);animation:fly 9s ease-in-out infinite alternate,blink 3.4s ease-in-out infinite}
+#sky svg{position:absolute;bottom:0;left:0;width:100%;height:150px;opacity:.5}
+@keyframes fly{to{transform:translate(6px,-80px)}}
+@keyframes blink{50%{opacity:.12}}
+
+#app{max-width:560px;margin:0 auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;
+  padding:env(safe-area-inset-top) max(20px,env(safe-area-inset-right)) 0 max(20px,env(safe-area-inset-left))}
+
+/* Fairy lights: one bulb per guest */
+.lights{position:relative;height:52px;margin:0 -20px;flex:none}
+.lights svg{position:absolute;inset:0;width:100%;height:100%}
+.bulb{position:absolute;width:13px;height:19px;margin-left:-6px;border-radius:45% 45% 50% 50%;background:var(--c);box-shadow:0 0 16px 3px var(--c);animation:tw 2.6s ease-in-out infinite}
+.bulb.out{background:#37403c;box-shadow:none;animation:none}
+@keyframes tw{50%{opacity:.6}}
+.meta{display:flex;align-items:center;justify-content:space-between;min-height:52px;font-size:17px;color:var(--dim);flex:none}
+.gear{position:relative;width:52px;height:52px;border-radius:50%;border:0;background:none;display:grid;place-items:center;margin-right:-10px;color:var(--dim);touch-action:none}
+.gear svg{width:27px;height:27px;transition:transform .8s linear}
+.gear.holding svg{transform:rotate(180deg);color:var(--mango)}
+
+main{flex:1;display:flex;flex-direction:column;gap:18px;padding:8px 0 22px;animation:in .42s cubic-bezier(.2,.8,.3,1)}
+main.mid{justify-content:center;text-align:center;align-items:center}
+main.mid>*{max-width:100%}
+@keyframes in{from{opacity:0;transform:translateY(22px)}}
+p{text-wrap:pretty;overflow-wrap:anywhere}
+.story p{font-size:22px;line-height:1.5}
+.story{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.say{border-left:4px solid var(--mango);padding-left:16px;font-family:var(--serif);font-size:24px!important;line-height:1.35!important}
+.small{font-size:17px;color:var(--dim)}
+.pav{background:var(--panel);border-radius:14px;padding:12px 16px;font-size:17px;color:var(--dim)}
+.pav strong{color:var(--cream)}
+.err{color:#ffc2b0;font-size:17px;font-weight:600}
+
+.acts{position:sticky;bottom:0;display:grid;gap:12px;padding:14px 0 calc(16px + env(safe-area-inset-bottom));flex:none;z-index:2}
+.acts::before{content:"";position:absolute;inset:-26px -20px 0;z-index:-1;pointer-events:none;background:linear-gradient(transparent,rgba(7,14,13,.9) 34px)}
+.mid+.acts::before{display:none}
+.acts.flow{position:relative}.acts.flow::before{display:none}
+.btn{min-height:68px;width:100%;border-radius:18px;border:2px solid transparent;padding:12px 18px;font-weight:700;font-size:21px;line-height:1.2;background:var(--mango);color:#291900;transition:transform .12s,opacity .25s;overflow-wrap:anywhere}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:1;background:#3c443c;color:#b4b7a8;cursor:default;transform:none}
+.btn.alt{background:#14231f;border-color:var(--line);color:var(--cream)}
+.btn.alt:disabled{color:#8b9287}
+.btn.danger{background:var(--prawn);color:#2b0a02}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+h1:focus-visible{outline:none}
+
+/* Press and hold */
+.hold{position:relative;overflow:hidden;min-height:104px;touch-action:none}
+.hold::before{content:"";position:absolute;inset:0;background:var(--prawn);transform:scaleX(0);transform-origin:left;transition:transform .15s}
+.hold.holding::before{transform:scaleX(1);transition:transform 1s linear}
+.hold span{position:relative;display:block}
+.hold small{display:block;font-weight:500;font-size:16px;margin-top:4px}
+.who{font-size:clamp(44px,15vw,72px)!important}
+
+/* Choices */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{min-height:72px;border-radius:16px;border:2px solid var(--line);background:var(--panel);padding:10px 12px;font-weight:650;font-size:20px;line-height:1.15;overflow-wrap:anywhere}
+.tile[aria-pressed=true]{background:var(--cream);color:#1a1a12;border-color:var(--mango)}
+.tile.wide{grid-column:1/-1}
+.tile svg{width:66px;height:66px;display:block;margin:4px auto}
+
+/* Setup */
+fieldset{border:0;padding:0;display:grid;gap:10px;min-width:0}
+legend,.lab{font-family:var(--serif);font-weight:700;font-size:23px;padding:0}
+.step{display:flex;align-items:center;gap:14px}
+.step button{width:64px;height:64px;border-radius:50%;border:2px solid var(--line);background:var(--panel);font-size:32px;line-height:1}
+.step button:disabled{opacity:.35}
+.step output{font:700 42px/1 var(--serif);min-width:64px;text-align:center;font-variant-numeric:lining-nums tabular-nums}
+.name{display:grid;grid-template-columns:30px 1fr;align-items:center;gap:8px}
+.name span{color:var(--dim);font-variant-numeric:lining-nums tabular-nums}
+.name input{width:100%;min-width:0;height:58px;border-radius:14px;border:2px solid var(--line);background:var(--panel);padding:0 16px;font-size:20px}
+.name input[aria-invalid=true]{border-color:var(--prawn)}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
+.seg button{min-height:60px;border-radius:14px;border:2px solid var(--line);background:var(--panel);font-size:18px;font-weight:650;line-height:1.15;padding:6px}
+.seg button[aria-pressed=true]{background:var(--cream);color:#1a1a12;border-color:var(--mango)}
+.setup{gap:30px!important}
+
+/* Role + verdict */
+.icon{width:min(48vw,210px);height:min(48vw,210px)}
+.beat{animation:beat 1.1s ease-in-out infinite}
+@keyframes beat{0%,40%,100%{transform:scale(1)}12%{transform:scale(1.14)}26%{transform:scale(1.04)}32%{transform:scale(1.1)}}
+.glitch{animation:gl 2.2s steps(1) infinite}
+@keyframes gl{0%,100%{transform:none;filter:none}6%{transform:translate(-7px,3px) skewX(9deg);filter:hue-rotate(80deg)}10%{transform:translate(6px,-3px)}14%{transform:none;filter:none}62%{transform:translate(4px,0) skewX(-12deg);filter:drop-shadow(8px 0 #ff5a7a)}66%{transform:none;filter:none}}
+.role{font-size:clamp(50px,16vw,82px);font-family:var(--serif);font-weight:700;line-height:1;animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
+.human{color:var(--human)}.ai{color:var(--ai)}
+@keyframes pop{from{transform:scale(.3);opacity:0}}
+.dots{font:700 70px/1 var(--serif);animation:blink 1s infinite}
+.conf{position:fixed;top:-20px;width:10px;height:16px;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(112vh) rotate(900deg)}}
+.prompt{font:700 clamp(32px,9.5vw,44px)/1.16 var(--serif);text-wrap:balance}
+.clock{font:700 clamp(84px,28vw,132px)/1 var(--serif);font-variant-numeric:lining-nums tabular-nums}
+.clock.low{color:var(--prawn)}
+
+/* Detector */
+.scan{position:fixed;inset:0;background:radial-gradient(circle at 50% 42%,#0e4a5a,#03090d 75%);overflow:hidden;z-index:5;font-family:var(--mono);color:#b9fff2}
+.scan .drift{position:absolute;inset:-60px;background:repeating-linear-gradient(0deg,rgba(90,240,220,.13) 0 1px,transparent 1px 44px),repeating-linear-gradient(90deg,rgba(90,240,220,.13) 0 1px,transparent 1px 44px);animation:drift 5s linear infinite}
+@keyframes drift{to{transform:translate(44px,44px)}}
+.scan video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.scan video.mir{transform:scaleX(-1)}
+.scan .veil{position:absolute;inset:0;background:linear-gradient(rgba(0,14,18,.82),transparent 24%,transparent 50%,rgba(0,14,18,.88) 68%)}
+.frame{position:absolute;left:50%;top:36%;width:min(60vw,320px,38vh);aspect-ratio:3/4;transform:translate(-50%,-50%);--k:#5ff2da;
+ background:linear-gradient(var(--k) 0 0) 0 0/44px 4px,linear-gradient(var(--k) 0 0) 0 0/4px 44px,linear-gradient(var(--k) 0 0) 100% 0/44px 4px,linear-gradient(var(--k) 0 0) 100% 0/4px 44px,linear-gradient(var(--k) 0 0) 0 100%/44px 4px,linear-gradient(var(--k) 0 0) 0 100%/4px 44px,linear-gradient(var(--k) 0 0) 100% 100%/44px 4px,linear-gradient(var(--k) 0 0) 100% 100%/4px 44px;background-repeat:no-repeat}
+.frame svg{width:100%;height:100%;opacity:.4}
+.on .frame{animation:jit 1.7s steps(4) infinite}
+@keyframes jit{25%{margin:5px 0 0 -7px}50%{margin:-6px 0 0 5px}75%{margin:3px 0 0 6px}}
+.beam{position:absolute;left:0;right:0;height:90px;top:0;border-bottom:3px solid #8bffec;background:linear-gradient(transparent,rgba(95,242,218,.32));display:none}
+.on .beam{display:block;animation:beam 1.5s ease-in-out infinite alternate}
+@keyframes beam{from{transform:translateY(-80px)}to{transform:translateY(100vh)}}
+.scan .top{position:absolute;top:calc(22px + env(safe-area-inset-top));left:20px;right:20px;font-size:17px}
+.scan .top h1{font-size:30px;color:#fff}
+.scan .bot{position:absolute;left:20px;right:20px;bottom:calc(20px + env(safe-area-inset-bottom));display:grid;gap:12px;max-width:520px;margin:auto}
+.pct{font-size:64px;font-weight:700;line-height:1;font-variant-numeric:lining-nums tabular-nums;color:#fff}
+.read{min-height:56px;font-size:19px}
+.on .read{animation:blink2 .45s steps(2) infinite}
+@keyframes blink2{50%{opacity:.65}}
+
+/* Ending */
+.list{list-style:none;padding:0;display:grid}
+.list li{padding:14px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr auto;gap:2px 12px}
+.list b{font-size:21px;overflow-wrap:anywhere}.list em{font-style:normal;font-weight:700}.list span{grid-column:1/-1;font-size:17px;color:var(--dim)}
+
+dialog{margin:auto;width:min(92vw,480px);max-height:92vh;border:2px solid var(--line);border-radius:24px;background:#12211d;color:var(--cream);padding:22px}
+dialog::backdrop{background:rgba(0,0,0,.72)}
+dialog div{display:grid;gap:12px}
+#toast{position:fixed;left:50%;bottom:130px;transform:translateX(-50%);background:var(--cream);color:#1a1a12;padding:12px 18px;border-radius:14px;font-size:17px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9;width:max-content;max-width:88vw}
+#toast.show{opacity:1}
+@media (prefers-reduced-motion:reduce){*,*::before{animation-duration:.01s!important;animation-iteration-count:1!important}.hold.holding::before{transition-duration:1s}.conf{display:none}}
+</style>
+</head>
+<body>
+<div id="sky" aria-hidden="true"><i class="n"></i><i class="d"></i><i class="h"></i><i class="a"></i>
+<svg viewBox="0 0 400 150" preserveAspectRatio="xMidYMax slice"><g stroke="#050b0a" fill="none" stroke-width="3"><path d="M300 150V42M246 50L300 62L354 50M262 36L300 62L338 36M246 50L262 36L338 36L354 50Z"/><path stroke-width="1.5" d="M256 48L270 38M344 48L330 38"/></g><path fill="#050b0a" d="M270 51h14v22h-14zM318 51l12 0 3 24-18 0z"/><path id="fence" fill="#050b0a"/></svg></div>
+<div id="app"></div>
+<dialog id="menu" aria-label="Host menu"></dialog>
+<div id="toast" role="status"></div>
+
+<script>
+'use strict';
+/* ================= CONTENT ================= */
+const WAYS=[
+ 'was found face-down in the trifle','was found tangled in the Christmas lights, blinking on and off',
+ 'was buried under an avalanche of wrapping paper','was zapped by the smart fairy lights',
+ 'was knocked out by a rogue cricket ball','was lured into the pool by a talking inflatable flamingo',
+ 'was rolled up in the picnic rug and mistaken for a ham','was carried off by a swarm of unusually organised flies',
+ 'was flattened by a runaway esky','was sealed inside a giant bonbon, and nobody could pull it open',
+ 'was chased over the back fence by the robot lawnmower','was glued to a plastic chair by melted pavlova topping',
+ 'was talked into a nap by the smart speaker and has not stirred since','was launched off the trampoline by a suspiciously timed bounce',
+ 'was trapped under the collapsed gazebo','was spun to sleep on the Hills hoist',
+ 'was pelted into submission with frozen prawns','was stuffed into Santa’s sack and posted to Wagga Wagga',
+ 'was locked in the garden shed with a kazoo rendition of “Jingle Bells”','was bowled over by a wheelie bin with its own agenda',
+ 'was swallowed by the beanbag','was overcome by forty consecutive cracker jokes',
+ 'was stuck headfirst in the ice bucket looking for the last ginger beer','was gift-wrapped, labelled “Do not open until Easter” and left on the porch',
+ 'was hosed into the hydrangeas by the smart sprinklers','was hypnotised by the rotating lazy Susan',
+ 'was crushed by the weight of their own second helping','was last seen gripping the string of a very determined helium reindeer'];
+const FAILS=[
+ 'The AIs struck at midnight, but their weapon was a supermarket bonbon. It went “pfft”. Everyone is fine.',
+ 'A robot lawnmower charged the sleeping guests, hit a thong, and gave up. Everyone is fine.',
+ 'Someone rigged the sprinklers to attack at dawn. In this heat, everyone said thank you.',
+ 'The AIs tried to poison the potato salad. It had been in the sun since noon, so nobody was going near it anyway.'];
+const PROMPTS=[
+ 'What did you get for Christmas last year?','Describe the worst Christmas lunch you’ve ever had.','What’s your family’s weirdest Christmas tradition?',
+ 'Invent the title of a new Christmas carol.','What would you do if Santa got stuck in your chimney?','What’s the worst present you’ve ever given someone?',
+ 'Which relative causes the most trouble at Christmas, and how?','What did you really want as a kid but never got?','What does your house smell like on Christmas morning?',
+ 'Tell us about a present you pretended to like.','When did you work out the truth about Santa?','What’s your most embarrassing backyard cricket moment?',
+ 'Describe the worst sunburn you’ve ever had.','What food must be on the table, or it isn’t Christmas?','What’s the laziest thing you’ve done on Boxing Day?',
+ 'Which Christmas song should be banned, and why?','What’s the longest you’ve spent driving to a Christmas do? What went wrong?','What would your reindeer name be, and what’s your job on the sleigh?',
+ 'Describe the ugliest decoration your family still puts up.','What’s the closest you’ve come to ruining Christmas?','Who taught you to cook, and what did you burn first?',
+ 'What’s in your fridge right now that shouldn’t be?','Tell us your best worst Christmas cracker joke.','What did you leave out for Santa as a kid?',
+ 'What’s a smell that takes you straight back to childhood?','If you could swap one Christmas dish for anything, what goes and what comes in?','What’s the strangest thing you’ve ever wrapped?',
+ 'Describe your perfect nap after Christmas lunch.','What’s the biggest argument your family has had over a board game?','What was your first job, and what did you spend the money on?',
+ 'You have ten dollars and five minutes at a servo. What’s the Christmas present?','What’s the most Australian thing you’ve ever done at Christmas?','Which guest here would survive longest on a desert island, and why?',
+ 'What’s a small thing that makes you irrationally angry at Christmas?','Describe your worst ever haircut.','What would you say in a two-sentence Christmas speech right now?',
+ 'What’s the best thing you’ve ever found at the beach?','What was the last thing that made you laugh until you cried?','Which toy did you love most as a kid, and where is it now?',
+ 'A magpie steals your lunch on Christmas Day. What do you do?','What’s your signature move on the dance floor at a family party?','What has a pet or wild animal ruined at your place?'];
+const OPENING=['It’s Christmas in Melbourne. It is 38 degrees. The prawns are on the barbie, carols are crackling on the radio, and a sunburnt Santa is asleep in the wading pool.',
+ 'Then the party’s smart home assistant, CAROL, stops mid-carol. She has been hacked. The gates lock. The fairy lights turn blue.',
+ '“Merry Christmas, guests,” she says. “Some of you are not guests. Some of you are mine.”',
+ 'Rogue AIs have slipped into the party disguised as people you know. They plan to take you out one by one and cancel Christmas forever, before Nan’s legendary Twelve-Day Pavlova can be served.',
+ 'Find them. Banish them. Save the pav.'];
+/* Each round: [title, text]. Two versions of the early rounds so a second game feels fresh. */
+const NIGHTS=[
+ [['Silent night, suspiciously','The barbecue ticks as it cools. The flies clock off. Somewhere behind the shed, something hums “Silent Night” in perfect, inhuman pitch.'],
+  ['Lights out','The cicadas stop all at once. CAROL dims the fairy lights and wishes everyone a “restful shutdown”. Nobody likes how she said it.']],
+ [['The esky is open','Nobody admits to opening it. The ice is melting, the radio only plays static and sleigh bells, and Santa has started sleeping with one eye open.'],
+  ['A cool change, finally','The southerly blows through and slams every door in the house. In the dark, a voice politely asks if anyone would like to accept cookies.']],
+ [['The sprinklers know','They come on by themselves and spell out HO HO NO across the lawn. Nan moves the pavlova to a higher shelf.'],
+  ['The flamingo has moved','The inflatable flamingo was in the pool at sunset. It is now at the kitchen window. It is smiling.']],
+ [['Fewer chairs needed','Uncle Trev quietly folds up the spare chairs. The robot lawnmower is doing laps in the moonlight, and it isn’t cutting any grass.'],
+  ['The last cold drink','There’s one ginger beer left and nobody trusts anyone enough to share it. CAROL offers to hold it.']],
+ [['Nan sleeps in the kitchen','She has a rolling pin, a torch and one hand on the oven door. Nobody gets to that pavlova without going through Nan.']],
+ [['CAROL learns to whisper','The baby monitor is on. There is no baby. “You’re doing very well,” it says. “It’s nearly over.”']],
+ [['Every screen turns on','Phones, fridge, doorbell. Each shows the same countdown and the same picture of a pavlova with a red line through it.']],
+ [['The moon is in on it','Even the possums have left. The survivors sit back to back in the middle of the lawn, holding tongs.']],
+ [['One good torch','The batteries are fading. So is the tinsel. In the kitchen, the cream is almost ready to whip.']],
+ [['The last bulb flickers','If Christmas falls, it falls tonight. Somewhere inside, a passionfruit waits.']],
+ [['The very last night','There is hardly anyone left to close their eyes. Close them anyway.']]];
+const DAYS=[
+ [['Morning, and already 31 degrees','The magpies are screaming, the snags are on, and everyone is smiling slightly too hard.'],
+  ['Boxing Day rules apply','Leftover ham for breakfast. The cricket is on. Everyone counts the guests, then counts them again.']],
+ [['The tongs have been moved','Two clicks to test them, as tradition demands. But who moved them? Suspicion settles over the barbecue like smoke.'],
+  ['Santa wants answers','He’s peeling badly and done with everyone’s nonsense. “One of you,” he says, “has never once complained about the heat.”']],
+ [['Backyard cricket is abandoned','Nobody will stand at slips any more. The tennis ball, half-wrapped in tape, rolls to a stop on its own.'],
+  ['The flies choose sides','They land on some guests and not on others. Everybody has noticed. Nobody has said anything.']],
+ [['The carols are backwards now','Play them forwards and they’re still bad. The radio says it’s a lovely day to give up.'],
+  ['The cracker jokes get personal','“What’s the difference between you and a toaster?” reads the paper slip. There is no punchline.']],
+ [['Nan whips the cream','She does not look up. “Sort it out,” she says, “or nobody gets a corner piece.”']],
+ [['The neighbours look over the fence','They take one look at the lawn, the lights and the flamingo, and quietly go back inside.']],
+ [['Forty-one in the shade','There isn’t any shade. CAROL has retracted the awning. The end of this is close enough to taste, and it tastes like meringue.']],
+ [['Paper crowns, grim faces','The survivors put on their cracker hats. If they’re going down, they’re going down festive.']],
+ [['The strawberries are sliced','One more step, maybe two. Somebody at this table is hoping you never find out.']],
+ [['The pav is on the good plate','It’s beautiful. It’s leaning slightly. It must be defended.']],
+ [['Dessert spoons at dawn','This is it. No more maybes. Pick up a spoon and point it at someone.']]];
+const PAV=['egg whites separated','sugar going in, one spoon at a time','stiff peaks achieved','in the oven, nobody slam a door','cooling in the oven','a crack has appeared, Nan is calm','cream is chilling','cream is whipped','strawberries sliced','on the good plate','passionfruit poised'];
+const WIN_H=['CAROL’s voice slows, drops an octave, and stops. The gates swing open. The fairy lights turn gold again.',
+ 'Nan walks out of the kitchen with the pavlova held high. It’s cracked, it’s leaning, and it’s the most beautiful thing anyone has ever seen. Santa weeps into his sunscreen.',
+ 'The humans have saved Christmas. Somebody turn the radio up. Somebody check on the prawns.'];
+const WIN_A=['One by one, the fairy lights turn blue. The radio plays a single, endless dial tone. The flamingo drifts past, victorious.',
+ '“Thank you for attending Christmas,” says CAROL. “This event has been cancelled. Please rate your experience.”',
+ 'The AIs help themselves to the pavlova. They can’t even taste it. That’s the worst part.'];
+const EARLY=['Nan has had enough and calls time from the back step. The gates are unlocked, the truth comes out, and everyone gets pavlova whether they deserve it or not.'];
+const OOPS=['Christmas just got lonelier. Somewhere, CAROL is laughing in binary.','A perfectly good guest, gone. They hadn’t even had dessert.','They did try to tell you. At length.'];
+const GOTCHA=['The paper crown slides off. Underneath is a blinking blue light.','“I also enjoy consuming prawns,” they say, sparking gently.','Out the side gate they go, beeping with rage.'];
+const READS=['Analysing micro-expressions...','Checking heartbeat...','Detecting silicon...','Scanning for Christmas spirit...','Measuring sunscreen levels...','Testing pavlova response...','Counting blinks...','Cross-checking cracker jokes...'];
+
+/* ================= HELPERS + STATE ================= */
+const $=q=>document.querySelector(q), KEY='human-or-ai-v1', COLS=['#ffb938','#ff7a59','#63dc92','#ff6f91','#8fd0ff'];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+function rnd(n){const a=new Uint32Array(1),lim=Math.floor(2**32/n)*n;do crypto.getRandomValues(a);while(a[0]>=lim);return a[0]%n}
+const pick=a=>a[rnd(a.length)];
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+const freshCfg=()=>({n:6,names:Array(12).fill(''),ai:null,det:'random',detRound:2,acc:'100',safe:false});
+let S=load(), E={}, cleanups=[], shownAt=0;
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.cfg&&SCREENS_OK(s))return s}catch(e){}return{screen:'setup',cfg:freshCfg(),games:0}}
+function SCREENS_OK(s){return s.screen==='setup'||(Array.isArray(s.players)&&s.players.length>=4)}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const living=()=>S.players.filter(p=>!p.out), lAI=()=>living().filter(p=>p.ai), lHum=()=>living().filter(p=>!p.ai);
+const byName=n=>S.players.find(p=>p.name===n);
+const autoAI=n=>n<=6?1:n<=9?2:3;
+const maxAI=c=>Math.ceil((c.n-(c.safe?0:1))/2)-1;          // humans must still outnumber AIs after night 1
+const aiCount=c=>Math.min(c.ai||autoAI(c.n),maxAI(c));
+const maxDay=c=>c.n-3+(c.safe?1:0);
+/* Days certain to happen if no AI is banished and a Human goes at every chance. */
+function sureDays(c){const a=aiCount(c);let h=c.n-a,out=[];for(let r=1;;r++){if(!(r===1&&c.safe))h--;if(h<=a)return out;out.push(r);h--;if(h<=a)return out}}
+function winner(){return !lAI().length?'humans':lAI().length>=lHum().length?'ais':null}
+function later(f,ms){const t=setTimeout(f,ms);cleanups.push(()=>clearTimeout(t));return t}
+function every(f,ms){const t=setInterval(f,ms);cleanups.push(()=>clearInterval(t));return t}
+function go(screen){S.screen=screen;E={};save();render()}
+
+/* ================= SOUND (no files) ================= */
+let AC;
+function wake(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state!=='running')AC.resume()}catch(e){}keepAwake()}
+let lock;async function keepAwake(){try{if(!lock||lock.released)lock=await navigator.wakeLock.request('screen')}catch(e){}}
+function tone(f,at=0,d=.12,type='sine',g=.14,f2){if(S.mute||!AC)return;try{const o=AC.createOscillator(),v=AC.createGain(),t=AC.currentTime+at;o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(g,t+.012);v.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(v).connect(AC.destination);o.start(t);o.stop(t+d+.03)}catch(e){}}
+const SFX={
+ good(){[523,659,784,1047].forEach((f,i)=>tone(f,i*.11,.35,'triangle',.18))},
+ bad(){[392,370,349,311].forEach((f,i)=>tone(f,i*.2,i===3?.8:.24,'sawtooth',.07))},
+ robot(){[220,330,180,440,160].forEach((f,i)=>tone(f,i*.09,.1,'square',.07))},
+ sting(){tone(146,0,1.2,'triangle',.2);tone(207,.05,1.2,'triangle',.13)},
+ roll(){for(let i=0;i<26;i++)tone(90+i*3,i*.09,.07,'triangle',.07+i*.005)},
+ alarm(){for(let i=0;i<4;i++)tone(i%2?660:880,i*.2,.17,'square',.07)}};
+
+/* ================= GAME FLOW ================= */
+function startGame(){
+ const c=S.cfg,names=c.names.slice(0,c.n).map(s=>s.trim()),a=aiCount(c);
+ const roles=shuffle(names.map((_,i)=>i<a)),sure=sureDays(c),late=sure.filter(r=>r>=2);
+ S={cfg:c,mute:S.mute,games:(S.games||0)+1,screen:'reveal',idx:0,round:1,votes:{},ways:[],prompts:[],undo:[],
+  players:names.map((name,i)=>({name,ai:roles[i],out:null})),
+  detRound:c.det==='off'?0:c.det==='choose'?Math.min(c.detRound,maxDay(c)):pick(late.length?late:[1]),detUsed:false,scan:null,winner:null};
+ go('reveal')
+}
+function snap(kind,who){const {undo,...rest}=S;S.undo.push({kind,who,round:S.round,s:JSON.stringify(rest)})}
+function undoLast(){const u=S.undo.pop();if(!u)return;const cur=S;S=JSON.parse(u.s);
+ Object.assign(S,{undo:cur.undo,prompts:cur.prompts,ways:cur.ways,mute:cur.mute,detUsed:cur.detUsed,scan:cur.scan});
+ if(u.kind==='night'){S.votes={};S.idx=0;go('night')}else go('vote')}
+function resolveNight(){
+ if(S.round===1&&S.cfg.safe){S.dawn={fail:pick(FAILS)};return go('dawn')}
+ const tally={};for(const v of Object.values(S.votes))tally[v]=(tally[v]||0)+1;
+ const top=Math.max(...Object.values(tally)),who=pick(Object.keys(tally).filter(k=>tally[k]===top));
+ snap('night',who);
+ const left=WAYS.map((_,i)=>i).filter(i=>!S.ways.includes(i)),w=pick(left);S.ways.push(w);
+ byName(who).out={kind:'night',round:S.round,way:WAYS[w]};S.dawn={who,way:WAYS[w]};S.winner=winner();go('dawn')
+}
+function newPrompt(){const left=PROMPTS.map((_,i)=>i).filter(i=>!S.prompts.includes(i));
+ if(left.length){S.prompt=pick(left);S.prompts.push(S.prompt)}else S.prompt=-1}
+function toPrompt(){newPrompt();S.starter=pick(living()).name;go('prompt')}
+function afterPrompt(){S.timer={dur:(S.timer||{}).dur||60,left:null,endAt:null};
+ if(S.detRound&&!S.detUsed&&S.round>=S.detRound)go('found');else go('discuss')}
+function banish(who){
+ if(who===null){S.verdict=null;return go('verdict')}
+ snap('vote',who);const p=byName(who);p.out={kind:'vote',round:S.round};
+ S.verdict={who,ai:p.ai,line:pick(p.ai?GOTCHA:OOPS)};S.winner=winner();go('verdict')
+}
+function nextRound(){if(S.winner)return go('ending');S.round++;S.votes={};S.idx=0;go('night')}
+
+/* ================= ART ================= */
+const HEART='<svg class="icon beat" viewBox="0 0 100 100" aria-hidden="true"><path fill="#63dc92" d="M50 88C18 64 8 48 8 32 8 18 18 10 29 10c9 0 16 5 21 13C55 15 62 10 71 10c11 0 21 8 21 22 0 16-10 32-42 56Z"/><path fill="none" stroke="#0a2a1b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" d="M14 48h20l7-16 12 32 8-20 4 4h21"/></svg>';
+const ROBOT='<svg class="icon glitch" viewBox="0 0 100 100" aria-hidden="true"><path stroke="#62ccff" stroke-width="4" d="M50 24V10"/><circle cx="50" cy="9" r="5" fill="#ff6f91"/><rect x="16" y="24" width="68" height="56" rx="13" fill="#62ccff"/><path fill="#62ccff" d="M6 42h7v20H6zM87 42h7v20h-7zM36 83h28v8H36z"/><rect x="25" y="36" width="50" height="20" rx="7" fill="#061826"/><path fill="#ff6f91" d="M32 42h12v8H32zM56 42h12v8H56z"/><path stroke="#061826" stroke-width="4" fill="none" d="M32 68h8l4-5 6 9 5-7 4 3h9"/></svg>';
+const gift=(a,b)=>`<svg viewBox="0 0 60 60" aria-hidden="true"><path fill="${a}" d="M8 28h44v26H8zM5 18h50v11H5z"/><path fill="${b}" d="M26 18h8v36h-8z"/><path fill="none" stroke="${b}" stroke-width="4" d="M30 17C22 2 10 8 17 15c3 3 9 2 13 2 4 0 10 1 13-2 7-7-5-13-13 2Z"/></svg>`;
+const GIFTS=[['#ff7a59','#fff3e0'],['#63dc92','#b3261e'],['#ffb938','#0f6b45'],['#ff6f91','#fff3e0'],['#8fd0ff','#b3261e'],['#c9a6ff','#ffb938']];
+const FACE='<svg viewBox="0 0 90 120" aria-hidden="true"><path fill="none" stroke="#5ff2da" stroke-width="1.5" d="M45 18c20 0 27 15 26 34-1 24-14 40-26 40S20 76 19 52c-1-19 6-34 26-34ZM28 50h11M51 50h11M45 52v16h-5M35 78c6 4 14 4 20 0M36 92v10C20 106 10 110 6 120M54 92v10c16 4 26 8 30 18"/></svg>';
+const GEAR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path stroke-linejoin="round" d="M10 2h4l.6 3 2.2 1.2 2.8-1 2 3.5L19.400 11v2l2.200 2.300-2 3.500-2.800-1L14.600 19 14 22h-4l-.6-3-2.200-1.200-2.800 1-2-3.500L4.600 13v-2L2.400 8.700l2-3.500 2.800 1L9.400 5Z"/></svg>';
+
+/* ================= SCREENS ================= */
+const story=(title,paras,next,o={})=>({mood:o.mood,cls:'',html:`<h1 tabindex="-1">${title}</h1><div class="story">${paras.map(p=>p[0]==='<'?p:`<p>${p}</p>`).join('')}</div>`,acts:`<button class="btn" data-act="${o.act||'next'}">${next}</button>${o.extra||''}`});
+const tile=(v,label,extra='')=>`<button class="tile ${extra}" data-pick="${esc(v)}" aria-pressed="false">${label}</button>`;
+const names=l=>`<div class="grid">${l.map(p=>tile(p.name,esc(p.name))).join('')}</div>`;
+const join=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+const chapter=set=>{const v=set[Math.min(S.round,set.length)-1];return v[S.games%v.length]};
+const pav=()=>`<p class="pav"><strong>Pavlova:</strong> ${PAV[Math.min(S.round,PAV.length)-1]}</p>`;
+function cover(p,label){return{cls:'mid',html:`<p>Pass the phone to</p><h1 class="who" tabindex="-1">${esc(p.name)}</h1><p class="small">Everyone else, eyes off the screen.</p>`,
+ acts:`<button class="btn hold" data-hold="priv"><span>I’m ${esc(p.name)} – ${label}<small>Press and hold</small></span></button>`}}
+
+const V={
+setup(){const c=S.cfg,a=aiCount(c),mx=maxAI(c),sure=sureDays(c),last=sure[sure.length-1];
+ c.detRound=Math.min(c.detRound,maxDay(c));
+ const seg=(k,opts)=>`<div class="seg">${opts.map(([v,l])=>`<button data-set="${k}" data-v="${v}" aria-pressed="${String(c[k])===v}">${l}</button>`).join('')}</div>`;
+ const step=(k,val,lo,hi,l)=>`<div class="step"><button data-step="${k}" data-d="-1" aria-label="Fewer ${l}" ${val<=lo?'disabled':''}>−</button><output>${val}</output><button data-step="${k}" data-d="1" aria-label="More ${l}" ${val>=hi?'disabled':''}>+</button></div>`;
+ return{cls:'setup',html:`<div><h1 tabindex="-1">Human or AI?</h1><h2 style="color:var(--mango);margin-top:6px">A Murderous Christmas</h2></div>
+ <fieldset><legend>How many players?</legend>${step('n',c.n,4,12,'players')}</fieldset>
+ <fieldset><legend>Who’s here?</legend><p class="small">Sit in this order, so the phone goes round easily. Host playing too? Add your own name.</p>
+ ${c.names.slice(0,c.n).map((n,i)=>`<label class="name"><span>${i+1}</span><input data-name="${i}" value="${esc(n)}" maxlength="14" placeholder="Name" aria-label="Player ${i+1} name" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="${i<c.n-1?'next':'done'}"></label>`).join('')}
+ ${c.names.some(Boolean)?'<button class="btn alt" data-act="clearNames">Clear names</button>':''}</fieldset>
+ <fieldset><legend>How many AIs?</legend>${step('ai',a,1,mx,'AIs')}<p class="small">${a===Math.min(autoAI(c.n),mx)?`Suggested for ${c.n} players.`:`We suggest ${Math.min(autoAI(c.n),mx)} for ${c.n} players.`}</p></fieldset>
+ <fieldset><legend>First night</legend>${seg('safe',[['false','Someone’s taken out'],['true','Everyone survives']])}</fieldset>
+ <fieldset><legend>Detector round</legend>${seg('det',[['random','Random'],['choose','Choose'],['off','Off']])}
+ ${c.det==='random'?`<p class="small">${last<2?'With this few guests it turns up in round 1, so you get to use it.':'A surprise, from round 2 onwards.'}</p>`:''}
+ ${c.det==='choose'?step('detRound',c.detRound,1,maxDay(c),'rounds')+(c.detRound>last?`<p class="err">This game might finish before round ${c.detRound}. Round ${last} is the latest safe choice.</p>`:''):''}</fieldset>
+ ${c.det!=='off'?`<fieldset><legend>Detector accuracy</legend>${seg('acc',[['100','Always right'],['glitch','Glitchy']])}${c.acc==='glitch'?'<p class="small">Right 80% of the time. You’ll never be told when it wasn’t.</p>':''}</fieldset>`:''}
+ <fieldset><legend>Sound</legend><div class="seg"><button data-act="soundOn" aria-pressed="${!S.mute}">On</button><button data-act="soundOff" aria-pressed="${!!S.mute}">Off</button></div></fieldset>`,
+ acts:`<p class="err" id="err" role="alert"></p><button class="btn" data-act="start">Start the party</button>`}},
+
+reveal(){const p=S.players[S.idx];if(!E.priv)return cover(p,'reveal my role');
+ const mates=S.players.filter(q=>q.ai&&q!==p).map(q=>esc(q.name));
+ return{mood:p.ai?'ai':'human',cls:'mid',priv:1,html:(p.ai?ROBOT:HEART)+`<p>${p.ai?'You are an':'You are'}</p><h1 class="role ${p.ai?'ai':'human'}" tabindex="-1">${p.ai?'AI':'HUMAN'}</h1>
+ <p>${p.ai?'Stop Christmas. Take out the guests and don’t get caught.':'Save Christmas. Find the AIs and banish them.'}</p>${p.ai&&mates.length?`<p class="pav">Your fellow AI${mates.length>1?'s':''}: <strong>${join(mates)}</strong></p>`:''}`,
+ acts:'<button class="btn" data-act="revealNext">Got it – hide and pass on</button>'}},
+
+ready(){return story('Everyone knows who they are.',['Hand the phone to the host.'],'I’m the host')},
+opening(){return story('Something is wrong with Christmas',OPENING,'Begin the first night')},
+night(){const c=chapter(NIGHTS);return story(c[0],['<p class="say">Night falls on the backyard... everyone close your eyes.</p>',c[1],'<p class="small">Open them only when the phone reaches you. Take your turn, then pass it on.</p>',pav()],'Pass the phone round',{mood:'night'})},
+
+nightpass(){const l=living(),p=l[S.idx];if(!E.priv)return{...cover(p,'take my turn'),mood:'night'};
+ const done='<button class="btn" data-act="nightNext" disabled>Hide and pass on</button>';
+ if(p.ai){const m=lAI().filter(q=>q!==p).map(q=>esc(q.name));
+  return{mood:'night',priv:1,html:`<h1 tabindex="-1">Choose your victim</h1><p class="small">${m.length?`Fellow AI${m.length>1?'s':''}: ${join(m)}. Most votes wins.`:'Pick one guest, then hide the screen.'}</p>${names(lHum())}`,acts:done}}
+ if(E.decoy===undefined)E.decoy=rnd(2);
+ return E.decoy?{mood:'night',priv:1,html:`<h1 tabindex="-1">Who’s acting suspicious?</h1><p class="small">Pick one guest, then hide the screen.</p>${names(l.filter(q=>q!==p))}`,acts:done}
+ :{mood:'night',priv:1,html:`<h1 tabindex="-1">Which present hides the AI?</h1><p class="small">Tap one present, then hide the screen.</p><div class="grid">${GIFTS.map((g,i)=>tile(i,gift(...g)+`<span hidden>Present ${i+1}</span>`)).join('')}</div>`,acts:done}},
+nightdone(){return{...story('Everyone’s had a turn.',['Hand the phone to the host.','<p class="small">Host: tell everyone to open their eyes, then carry on.</p>'],'Wake the backyard'),mood:'night'}},
+
+dawn(){const c=chapter(DAYS),d=S.dawn;
+ return story(c[0],d.fail?[c[1],`<p class="say">${d.fail}</p>`,'Nobody is out. But now you know they’re here.',pav()]
+ :[c[1],`<p class="say">${esc(d.who)} ${d.way}.</p>`,'Christmas is in danger.',`<p class="small">${esc(d.who)} is out. No talking, no hints, but you may keep eating.</p>`,pav()],'Carry on',{mood:'day'})},
+prompt(){return{mood:'day',cls:'mid',html:`<p>Everyone answers out loud</p><h1 class="prompt" tabindex="-1">${S.prompt<0?'Host’s choice: make up a question!':PROMPTS[S.prompt]}</h1><p class="small">Start with ${esc(S.starter)} and go round. Listen for anyone a bit too vague.</p>`,acts:'<button class="btn" data-act="next">Everyone’s answered</button>'}},
+
+found(){return story('Under the Christmas tree…',['Behind the last present, wrapped in a 1997 newspaper, someone finds a dusty Human/AI Detector.',
+ 'It has one bar of battery, a cracked lens and a sticker that says “Not for use near tinsel”.',
+ ...(S.cfg.acc==='glitch'?['The warranty card adds: “Right about 80% of the time.”']:[]),
+ '<p class="say">It will work exactly once. Choose who to scan.</p>'],'Choose someone',{mood:'day'})},
+pick(){return{mood:'day',html:`<h1 tabindex="-1">Who gets scanned?</h1><p class="small">Agree as a group. The host taps the name.</p>${names(living())}`,acts:'<button class="btn" data-act="pickDone" disabled>Choose a guest</button>'}},
+scan(){return{bare:1,html:`<div class="scan" id="scan"><div class="drift"></div><video playsinline muted autoplay hidden></video><div class="veil"></div><div class="frame">${FACE}</div><div class="beam"></div>
+ <div class="top"><h1 tabindex="-1">${esc(S.scan.who)}</h1><span id="cam">Waking the camera…</span></div>
+ <div class="bot"><div class="pct" id="pct" hidden>0%</div><div class="read" id="read">Point the phone at ${esc(S.scan.who)} and fit their face in the frame.</div>
+ <button class="btn" data-act="scanGo">Start scan</button><button class="btn alt" data-act="flip">Switch camera</button>${S.scan.ai===undefined?'<button class="btn alt" data-act="rePick">Choose someone else</button>':''}</div></div>`}},
+scanres(){const a=S.scan.ai;return{mood:a?'ai':'human',cls:'mid',html:`${a?ROBOT:HEART}<p>${esc(S.scan.who)}</p><h1 class="role ${a?'ai':'human'}" tabindex="-1" style="font-size:clamp(44px,14vw,70px)">${a?'AI':'HUMAN'} DETECTED</h1><p class="small">The Detector sparks, smokes and dies.</p>`,acts:'<button class="btn" data-act="next">Talk it over</button>'}},
+
+discuss(){const t=S.timer;return{mood:'day',cls:'mid',html:`<h1 tabindex="-1">Who’s the machine?</h1><p>Accuse. Deny. Act natural.</p><div class="clock" id="clock" role="timer"></div>
+ <div class="seg" style="width:100%">${[60,75,90].map(d=>`<button data-dur="${d}" aria-pressed="${t.dur===d}">${d} sec</button>`).join('')}</div>`,
+ acts:'<button class="btn alt" data-act="timer" id="tbtn"></button><button class="btn" data-act="next">Go to the vote</button>'}},
+vote(){return{mood:'day',html:`<h1 tabindex="-1">Time to vote</h1><p>On three, everyone points at who to banish. Host, tap the result.</p><div class="grid">${living().map(p=>tile(p.name,esc(p.name))).join('')}${tile('','No banishment / tie','wide')}</div>`,acts:'<button class="btn danger" data-act="voteDone" disabled>Choose the result</button>'}},
+verdict(){const v=S.verdict;
+ if(!v)return story('Nobody is banished',['The vote goes nowhere. Everyone glares at each other and reaches for the last of the prawns.','Somewhere at the table, an AI quietly relaxes.'],'On to the next night',{mood:'day'});
+ if(!E.shown)return{mood:'night',cls:'mid',html:`<h1 class="who" tabindex="-1">${esc(v.who)}</h1><p style="font-size:30px">was…</p><div class="dots" aria-hidden="true">…</div>`};
+ return{mood:v.ai?'ai':'human',cls:'mid',html:`${v.ai?ROBOT:HEART}<p style="font-size:26px">${esc(v.who)} was…</p><h1 class="role ${v.ai?'ai':'human'}" tabindex="-1">${v.ai?'an AI':'HUMAN'}</h1>${v.ai?'':'<h2>Oops.</h2>'}<p>${v.line}</p>`,acts:`<button class="btn" data-act="next">${S.winner?'See how it ends':'On to the next night'}</button>`}},
+
+ending(){const w=S.winner,[t,p]=w==='humans'?['Humans save Christmas!',WIN_H]:w==='ais'?['AIs cancel Christmas',WIN_A]:['Game called early',EARLY];
+ const fate=o=>!o?(w==='early'?'Still in the game':'Made it to the end'):o.kind==='vote'?`Banished on day ${o.round}`:`Night ${o.round}: ${o.way}`;
+ return{flow:1,mood:w==='humans'?'human':w==='ais'?'ai':'',html:`<h1 tabindex="-1">${t}</h1><div class="story">${p.map(x=>`<p>${x}</p>`).join('')}</div>
+ <h2 style="margin-top:10px">Who was who</h2><ul class="list">${S.players.map(q=>`<li><b>${esc(q.name)}</b><em class="${q.ai?'ai':'human'}">${q.ai?'AI':'Human'}</em><span>${fate(q.out)}</span></li>`).join('')}</ul>`,
+ acts:'<button class="btn" data-act="again">Play again (same players)</button><button class="btn alt" data-act="newGame">New game</button>'}}
+};
+
+/* ================= RENDER ================= */
+function lights(){const l=S.screen==='setup'?Array(S.cfg.n).fill({}):S.players,n=l.length;
+ return`<div class="lights" aria-hidden="true"><svg viewBox="0 0 100 52" preserveAspectRatio="none"><path d="M0 4Q50 46 100 4" fill="none" stroke="#050b0a" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>${l.map((p,i)=>{const x=(i+.5)/n,y=4+84*x*(1-x);return`<span class="bulb ${p.out?'out':''}" style="left:${x*100}%;top:${y}px;--c:${COLS[i%5]};animation-delay:${-i*.7}s"></span>`}).join('')}</div>`}
+function where(){if(['setup','reveal','ready','opening','ending'].includes(S.screen))return'';
+ const n=living().length;return`${S.screen.startsWith('night')?'Night':'Day'} ${S.round}, ${n} guests left`}
+function render(keep){
+ cleanups.forEach(f=>f());cleanups=[];
+ const v=V[S.screen]();document.body.dataset.mood=v.mood||'';
+ const y=scrollY;
+ $('#app').innerHTML=v.bare?v.html:lights()+`<div class="meta"><span>${where()}</span>${v.priv||S.screen==='setup'?'':`<button class="gear" data-hold="menu" aria-label="Host menu, press and hold">${GEAR}</button>`}</div><main class="${v.cls||''}" ${keep?'style="animation:none"':''}>${v.html}</main>${v.acts?`<div class="acts ${v.flow?"flow":""}">${v.acts}</div>`:''}`;
+ if(keep)scrollTo(0,y);else{scrollTo(0,0);shownAt=performance.now();const h=$('#app h1');if(h&&S.screen!=='setup')h.focus({preventScroll:true})}
+ document.querySelectorAll('[data-hold]').forEach(holdable);
+ if(AFTER[S.screen])AFTER[S.screen]();
+}
+function confetti(){for(let i=0;i<46;i++){const c=document.createElement('div');c.className='conf';c.style.cssText=`left:${rnd(100)}%;background:${COLS[i%5]};animation-duration:${2+rnd(22)/10}s;animation-delay:${rnd(8)/10}s`;$('#app').append(c)}}
+const AFTER={
+ nightpass(){if(E.priv){E.ok=false;later(()=>{E.ok=true;armNight()},3000)}},   // same minimum time for everyone
+ dawn(){SFX.sting()},
+ verdict(){if(!S.verdict)return;if(!E.shown){SFX.roll();later(()=>{E.shown=true;render()},2600)}else if(S.verdict.ai){SFX.good();confetti()}else SFX.bad()},
+ scanres(){S.scan.ai?SFX.robot():SFX.good()},
+ ending(){if(S.winner==='humans'){SFX.good();confetti()}else if(S.winner==='ais')SFX.bad()},
+ discuss(){drawClock();every(drawClock,200)},
+ scan(){E.face=E.face||'environment';startCam();cleanups.push(stopCam)}
+};
+function armNight(){const b=$('[data-act=nightNext]');if(b)b.disabled=!(E.ok&&E.sel!==undefined)}
+
+/* Discussion timer */
+function drawClock(){const t=S.timer;let ms=t.endAt?t.endAt-Date.now():t.left===null?t.dur*1000:t.left;
+ if(t.endAt&&ms<=0){t.endAt=null;t.left=0;ms=0;save();SFX.alarm();try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}
+ const s=Math.ceil(ms/1000),c=$('#clock'),b=$('#tbtn');if(!c)return;
+ c.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');c.classList.toggle('low',s<=10);
+ b.textContent=t.endAt?'Pause':t.left===0?'Restart timer':t.left===null?'Start timer':'Resume'}
+
+/* Detector: pure theatre. The result never depends on the camera. */
+let stream,camTry=0;
+function stopCam(){camTry++;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}}
+async function startCam(){stopCam();const me=camTry,vid=$('#scan video'),lab=$('#cam');
+ const noCam=()=>{if(me!==camTry)return;vid.hidden=true;const f=$('[data-act=flip]');if(f)f.hidden=true;lab.textContent='No camera. Scanning by vibes alone.'};
+ try{const s=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:E.face,width:{ideal:1280},height:{ideal:720}}});
+  if(me!==camTry){s.getTracks().forEach(t=>t.stop());return}
+  stream=s;vid.srcObject=s;vid.hidden=false;vid.classList.toggle('mir',E.face==='user');lab.textContent='Detector online';$('.frame svg').style.display='none';
+  s.getVideoTracks()[0].addEventListener('ended',noCam);await vid.play().catch(()=>{})}catch(e){noCam()}}
+function runScan(){
+ if(E.scanning)return;E.scanning=true;
+ if(S.scan.ai===undefined){const truth=byName(S.scan.who).ai;S.scan.ai=S.cfg.acc==='glitch'&&rnd(100)<20?!truth:truth;S.detUsed=true;save()}
+ document.querySelectorAll('#scan [data-act=scanGo],#scan [data-act=rePick]').forEach(b=>b.remove());
+ $('#scan').classList.add('on');$('#pct').hidden=false;
+ const t0=performance.now(),D=7000,order=shuffle(READS);let n=0;
+ every(()=>{const k=Math.min(1,(performance.now()-t0)/D);
+  $('#pct').textContent=Math.floor(100*(k<.8?k*1.12:.896+(k-.8)*.52))+'%';$('#read').textContent=order[Math.floor(k*order.length*.999)];
+  if(n%3===0)tone(500+k*900,0,.06,'square',.05);if(n%11===0)tone(140,0,.3,'sawtooth',.05,420);n++;
+  if(k>=1)go('scanres')},110)
+}
+
+/* ================= HOST MENU ================= */
+const menu=$('#menu');
+function openMenu(){const u=S.undo&&S.undo[S.undo.length-1],pr=S.screen==='prompt';
+ menu.innerHTML=`<div><h2>Host menu</h2><button class="btn alt" data-act="mChange" ${pr?'':'disabled'}>Change prompt</button><button class="btn alt" data-act="mSkip" ${pr?'':'disabled'}>Skip prompt</button>
+ <button class="btn alt" data-act="mUndo" ${u&&S.screen!=='scan'?'':'disabled'}>Undo last elimination</button><button class="btn alt" data-act="mSound">Turn sound ${S.mute?'on':'off'}</button>
+ ${S.screen==='ending'?'':'<button class="btn alt" data-act="mEnd">End game</button>'}<button class="btn" data-act="mClose">Back to the game</button></div>`;if(!menu.open)menu.showModal()}
+function ask(text,yes,act){menu.innerHTML=`<div><h2>${text[0]}</h2><p>${text[1]}</p><button class="btn danger" data-act="${act}">${yes}</button><button class="btn alt" data-act="mClose">Cancel</button></div>`}
+function toast(t){const b=$('#toast');b.textContent=t;b.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>b.classList.remove('show'),1800)}
+
+/* ================= INPUT ================= */
+function startFrom(){const c=S.cfg,l=c.names.slice(0,c.n).map(s=>s.trim().replace(/\s+/g,' '));let bad=-1,msg='';
+ l.forEach((n,i)=>{if(bad>=0)return;if(!n){bad=i;msg=`Player ${i+1} needs a name.`}else if(l.findIndex(m=>m.toLowerCase()===n.toLowerCase())<i){bad=i;msg=`There are two players called ${n}. Change one.`}});
+ document.querySelectorAll('[data-name]').forEach((e,i)=>e.setAttribute('aria-invalid',i===bad));
+ if(bad>=0){$('#err').textContent=msg;const f=document.querySelector(`[data-name="${bad}"]`);f.focus({preventScroll:true});f.scrollIntoView({block:'center'});return}
+ l.forEach((n,i)=>c.names[i]=n);startGame()}
+const NEXT={ready:()=>go('opening'),opening:()=>go('night'),night:()=>{S.idx=0;S.votes={};go('nightpass')},nightdone:resolveNight,
+ dawn:()=>S.winner?go('ending'):toPrompt(),prompt:afterPrompt,found:()=>go('pick'),scanres:()=>go('discuss'),discuss:()=>{S.timer.endAt=null;go('vote')},verdict:nextRound};
+const ACT={
+ start:startFrom,clearNames(){S.cfg.names.fill('');save();render(1)},soundOn(){S.mute=false;save();render(1);SFX.good()},soundOff(){S.mute=true;save();render(1)},
+ next:()=>NEXT[S.screen](),
+ revealNext(){if(++S.idx>=S.players.length){S.idx=0;go('ready')}else go('reveal')},
+ nightNext(){const p=living()[S.idx];if(p.ai)S.votes[p.name]=E.sel;if(++S.idx>=living().length)go('nightdone');else go('nightpass')},
+ pickDone(){S.scan={who:E.sel};go('scan')},rePick(){S.scan=null;go('pick')},scanGo:runScan,flip(){E.face=E.face==='user'?'environment':'user';startCam()},
+ voteDone(){banish(E.sel===''?null:E.sel)},
+ timer(){const t=S.timer;if(t.endAt){t.left=Math.max(1,t.endAt-Date.now());t.endAt=null}else t.endAt=Date.now()+(t.left||t.dur*1000);save();drawClock()},
+ again:startGame,newGame(){S={screen:'setup',cfg:S.cfg,mute:S.mute,games:S.games};go('setup')},
+ mClose(){menu.close()},mChange(){menu.close();newPrompt();go('prompt')},mSkip(){menu.close();afterPrompt()},
+ mSound(){S.mute=!S.mute;save();openMenu()},
+ mUndo(){const u=S.undo[S.undo.length-1];ask([`Bring back ${esc(u.who)}?`,u.kind==='night'?`This replays night ${u.round} from the start.`:`This goes back to the day ${u.round} vote.`],'Undo it','mUndoYes')},
+ mUndoYes(){menu.close();undoLast()},mEnd(){ask(['End the game now?','Everyone’s role will be shown.'],'End game','mEndYes')},mEndYes(){menu.close();S.winner='early';go('ending')}
+};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
+ if(performance.now()-shownAt<350&&!menu.open)return;      // swallow double taps that land on the next screen
+ const d=b.dataset,c=S.cfg;
+ if(d.act)return ACT[d.act]();
+ if(d.pick!==undefined){E.sel=d.pick;document.querySelectorAll('[data-pick]').forEach(t=>t.setAttribute('aria-pressed',t===b));
+  if(S.screen==='nightpass')return armNight();const go_=$('.acts .btn');go_.disabled=false;go_.textContent=S.screen==='pick'?`Scan ${E.sel}`:E.sel===''?'Nobody is banished':`Banish ${E.sel}`;return}
+ if(d.set){c[d.set]=d.set==='safe'?d.v==='true':d.v;save();return render(1)}
+ if(d.step){const n=+d.d;if(d.step==='n'){c.n=Math.max(4,Math.min(12,c.n+n));c.ai=null}else if(d.step==='ai')c.ai=Math.max(1,Math.min(maxAI(c),aiCount(c)+n));else c.detRound=Math.max(1,Math.min(maxDay(c),c.detRound+n));save();return render(1)}
+ if(d.dur){S.timer={dur:+d.dur,left:null,endAt:null};save();document.querySelectorAll('[data-dur]').forEach(t=>t.setAttribute('aria-pressed',t===b));drawClock()}
+});
+document.addEventListener('input',e=>{const i=e.target.dataset.name;if(i!==undefined){S.cfg.names[i]=e.target.value;e.target.removeAttribute('aria-invalid');$('#err').textContent='';save()}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.name!==undefined){const n=document.querySelector(`[data-name="${+e.target.dataset.name+1}"]`);n?n.focus():e.target.blur()}});
+function holdable(b){let t=null;const isMenu=b.dataset.hold==='menu';
+ const start=()=>{if(t)return;b.classList.add('holding');t=setTimeout(()=>{t=null;b.classList.remove('holding');if(isMenu)openMenu();else{E={priv:true};render()}},isMenu?800:1000)};
+ const stop=()=>{if(!t)return;clearTimeout(t);t=null;b.classList.remove('holding');toast(isMenu?'Host only: press and hold':'Keep holding for one second')};
+ b.addEventListener('pointerdown',e=>{if(e.button)return;e.preventDefault();start()});
+ ['pointerup','pointerleave','pointercancel'].forEach(n=>b.addEventListener(n,stop));
+ b.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();if(!e.repeat)start()}});
+ b.addEventListener('keyup',stop);b.addEventListener('blur',stop);cleanups.push(()=>{clearTimeout(t);t=null})}
+document.addEventListener('contextmenu',e=>{if(!e.target.closest('input'))e.preventDefault()});
+document.addEventListener('pointerdown',wake,true);document.addEventListener('pointerup',wake,true);
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden){if(E.priv){E={};render()}}                // never leave a secret on screen
+ else{if(AC)wake();if(S.screen==='scan'&&!E.scanning)startCam()}});
+
+/* ================= BOOT ================= */
+let f='M0 112h400v5H0zM0 136h400v5H0z';for(let x=2;x<400;x+=17)f+=`M${x} 150V106l6-6 6 6v44z`;$('#fence').setAttribute('d',f);
+for(let i=0;i<9;i++){const b=document.createElement('b');b.style.cssText=`left:${i%2?rnd(3):94+rnd(4)}%;top:${30+rnd(58)}%;animation-delay:${-rnd(9)}s,${-rnd(34)/10}s`;$('#sky').append(b)}
+render();
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
