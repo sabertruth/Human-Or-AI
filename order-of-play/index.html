@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Order of Play</title>
+<meta name="description" content="Every game today, in order, with the host's lines.">
+<meta name="theme-color" content="#121a33">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Order of Play">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<link rel="icon" href="../icon-192.png">
+<style>
+:root{--bg:#121a33;--bg2:#1f2b52;--panel:#0b1124;--line:#3a4a80;--cream:#fff4e2;--dim:#c6cde6;--gold:#ffc94d;--ink:#2a1200;
+ --font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--serif:Georgia,"Noto Serif","Times New Roman",serif}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg);color-scheme:dark;-webkit-text-size-adjust:100%}
+body{font:450 19px/1.4 var(--font);color:var(--cream);min-height:100vh;min-height:100dvh;overflow-x:hidden;
+ background:radial-gradient(120% 70% at 50% 0,var(--bg2),var(--bg) 70%) fixed}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+h1,h2{line-height:1.05;font-weight:850;letter-spacing:-.02em;text-wrap:balance;overflow-wrap:anywhere;outline:none}
+h1{font-size:clamp(36px,10vw,50px)}
+p{text-wrap:pretty;overflow-wrap:anywhere}
+.small{font-size:17px;color:var(--dim)}
+#app{max-width:600px;margin:0 auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;
+ padding:env(safe-area-inset-top) max(18px,env(safe-area-inset-right)) 0 max(18px,env(safe-area-inset-left))}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:60px;flex:none}
+.bar button,.bar a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:12px;border:2px solid var(--line);background:none;font-size:16px;font-weight:650;color:var(--cream);text-decoration:none}
+.bar span{font-size:17px;color:var(--dim);font-weight:650}
+main{flex:1;display:flex;flex-direction:column;gap:14px;padding:4px 0 24px}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+
+/* The list */
+.list{list-style:none;padding:0;display:grid;gap:8px}
+.list button{display:flex;align-items:center;gap:14px;width:100%;min-height:66px;border-radius:18px;border:2px solid var(--line);background:var(--panel);padding:8px 14px;text-align:left}
+.list .n{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--bg2);font-weight:800;font-size:18px}
+.list .t{flex:1;min-width:0;display:grid}
+.list b{font-size:21px;font-weight:800;overflow-wrap:anywhere}
+.list i{font-style:normal;font-size:15px;color:var(--dim)}
+.list .up{border-color:var(--gold)}
+.list .up .n{background:var(--gold);color:var(--ink)}
+.list .done{opacity:.55}
+.list .done .n{background:none;border:2px solid var(--line)}
+
+/* The host card */
+.card{animation:in .3s cubic-bezier(.2,.8,.3,1)}
+@keyframes in{from{opacity:0;transform:translateY(16px)}}
+.card .num{font-size:17px;font-weight:750;color:var(--gold);letter-spacing:.06em;text-transform:uppercase}
+.part{display:grid;gap:10px;padding-top:6px}
+.part+.part{border-top:2px dashed var(--line);padding-top:16px}
+.part h2{font-size:24px;color:var(--gold)}
+.say{font-family:var(--serif);font-size:clamp(24px,6.6vw,30px);line-height:1.32;border-left:5px solid var(--gold);padding:2px 0 2px 16px}
+.say::before{content:"“"}.say::after{content:"”"}
+.note{font-size:18px;color:var(--dim);font-style:italic;background:var(--panel);border-radius:14px;padding:10px 14px}
+.note::before{content:"Do this: ";font-style:normal;font-weight:750;color:var(--cream)}
+.app{display:flex;align-items:center;justify-content:center;min-height:58px;border-radius:16px;border:2px solid var(--gold);color:var(--gold);font-size:20px;font-weight:800;text-decoration:none}
+.acts{position:sticky;bottom:0;display:grid;grid-template-columns:1fr 2fr;gap:10px;padding:12px 0 calc(16px + env(safe-area-inset-bottom));flex:none;background:linear-gradient(transparent,var(--bg) 22px)}
+.btn{min-height:68px;border-radius:20px;border:2px solid transparent;background:var(--gold);color:var(--ink);font-size:22px;font-weight:850;line-height:1.1;padding:8px 12px}
+.btn.alt{background:var(--panel);border-color:var(--line);color:var(--cream);font-size:19px}
+.btn:disabled{opacity:.35}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+'use strict';
+/* Today's games in order. say = the host's lines, note = what the host does. app = a game on this site. */
+const GAMES=[
+ {t:'Human Knot',k:'Icebreaker, everyone together',parts:[{say:'Welcome to Christmas. Before we begin, you must become one with your family. Grab two hands across the circle. Not your neighbour’s. Not the same person twice. Now untangle yourselves without letting go. Good luck. You’ll need it.'}]},
+ {t:'Team reveal',k:'The Santa Hat',app:['../santa-hat/index.html','Open the Santa Hat'],parts:[{say:'The teams have been chosen by a highly advanced, completely fair system.',then:'Hold up the Santa hat.',after:'This hat. Its decisions are final.'}]},
+ {t:'5 Second Rule',parts:[{say:'Your brain has five seconds. That’s longer than most of you usually think about anything. Three answers. Five seconds. Starting… whenever I feel like it.'}]},
+ {t:'Taskmaster',k:'Hide from the Taskmaster, balloon in the air, skewer through a balloon',parts:[
+  {h:'Hide from the Taskmaster',say:'I’ve hosted many Christmases. I’ve seen many faces. Frankly, I’ve seen enough of yours. Your task: hide from the Taskmaster. You have 2 minutes.'},
+  {h:'Balloon in the air',say:'This balloon has one dream: to never touch the ground. Make that dream come true. No hands.'},
+  {h:'Skewer through a balloon',say:'Put this skewer through this balloon. Without popping it. Some say it can’t be done. Those people are wrong. Probably.',note:'Put the oil down without a word.'}]},
+ {t:'Word It Out',parts:[{say:'Describe the word. Don’t say the word. Don’t rhyme the word. Don’t spell the word. Don’t even think the word too loudly. Rule-breakers will be whistled at, publicly shamed, and given a yellow Post-it.'}]},
+ {t:'Egg Drop',parts:[{first:'Hold up the eggs with faces drawn on.',say:'Meet Gerald and Brenda. They have their whole lives ahead of them. You have 15 minutes to build them something that will save them from a terrible fall. Their families are counting on you.'}]},
+ {t:'Darts Challenge',parts:[{say:'Three darts each. Aim for the big numbers. Avoid the wall. Avoid the dog. Avoid me. Let’s play darts.',note:'Introduce each thrower like a pro walking out: “From the BBQ end… the Prawn Destroyer!”'}]},
+ {t:'Wrap a Human',parts:[{say:'Christmas is about wrapping things up nicely. Today, that thing is one of your teammates. Five minutes. Make them a masterpiece. Then they’ll walk the runway, and I’ll judge them harshly.'}]},
+ {t:'Taskmaster',k:'Grape catch, Stop at 10',app:['../stop-at-10/index.html','Open Stop at 10'],parts:[
+  {h:'Grape catch',say:'These grapes are imported from the finest vineyards of Coles. Throw one. Catch it in a teammate’s mouth. The furthest distance wins. Do not waste my grapes.'},
+  {h:'Stop at 10',say:'Ten seconds. No clock, no numbers, just you and your inner sense of time. The phone will judge you. The phone does not lie.'}]},
+ {t:'The Christmas Heist',parts:[{say:'Just because my name is Kishan doesn’t mean I hold the key to everything. But I know opportunity when I see it. Somewhere out there, two boxes are locked tight. Find them, pick them, open them. Because opportunity isn’t handed to you. Open or locked, you put the key in Kishan.',note:'Jingle the real keys, then drop the lock pick kits on the table.'}]},
+ {t:'Soda Can Challenge',parts:[{first:'Put on the goggles.',say:'Science. Fizz. Pressure. Shake the can, open it without losing a drop, and I’ll weigh what’s left. Every gram you lose is a gram of shame.'}]},
+ {t:'Water in the Face',k:'Double points',parts:[{first:'Roll up your sleeves very slowly.',say:'Final game. Double points. Pick a category, guess the words, and pray you don’t say the secret one. I’ve been looking forward to this all day.'}]}];
+
+const KEY='order-of-play-v1',$=q=>document.querySelector(q);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let S={done:[],open:null};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.done))S=Object.assign(S,s)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+/* Other pages link here with ?after=N (N counts from 1): game N is ticked and the next game's card opens. */
+{const a=+new URLSearchParams(location.search).get('after');
+ if(a>=1&&a<=GAMES.length){if(!S.done.includes(a-1))S.done.push(a-1);S.open=a<GAMES.length?a:null;save();history.replaceState(null,'',location.pathname)}}
+const next=()=>GAMES.findIndex((_,i)=>!S.done.includes(i));
+
+function list(){const up=next();return`<div class="bar"><a href="../index.html">All games</a>${S.done.length?'<button data-act="reset">Reset ticks</button>':''}</div>
+ <main><h1 tabindex="-1">Order of play</h1><p class="small">${up<0?'That’s every game. Well hosted.':`Up next: ${esc(GAMES[up].t)}. Tap a game for your lines.`}</p>
+ <ol class="list">${GAMES.map((g,i)=>`<li><button data-open="${i}" class="${S.done.includes(i)?'done':i===up?'up':''}"><span class="n">${S.done.includes(i)?'✓':i+1}</span><span class="t"><b>${esc(g.t)}</b>${g.k?`<i>${esc(g.k)}</i>`:''}</span></button></li>`).join('')}</ol></main>`}
+function card(i){const g=GAMES[i],last=i===GAMES.length-1;
+ return`<div class="bar"><button data-act="close">All games today</button><span>${i+1} of ${GAMES.length}</span></div>
+ <main class="card"><p class="num">Game ${i+1}${g.k?' · '+esc(g.k):''}</p><h1 tabindex="-1">${esc(g.t)}</h1>
+ ${g.parts.map(p=>`<div class="part">${p.h?`<h2>${esc(p.h)}</h2>`:''}${[['note',p.first],['say',p.say],['note',p.then],['say',p.after],['note',p.note]].filter(x=>x[1]).map(([c,x])=>`<p class="${c}">${esc(x)}</p>`).join('')}</div>`).join('')}
+ ${g.app?`<a class="app" href="${g.app[0]}">${esc(g.app[1])}</a>`:''}</main>
+ <div class="acts"><button class="btn alt" data-act="prev" ${i?'':'disabled'}>Back</button><button class="btn" data-act="done">${last?'Done, that’s all!':'Done, next game'}</button></div>`}
+function render(){$('#app').innerHTML=S.open===null?list():card(S.open);scrollTo(0,0);const h=$('#app h1');if(h)h.focus({preventScroll:true})}
+const ACT={
+ close(){S.open=null;save();render()},
+ prev(){if(S.open>0){S.open--;save();render()}},
+ done(){const i=S.open;if(!S.done.includes(i))S.done.push(i);S.open=i<GAMES.length-1?i+1:null;save();render()},
+ reset(){if(confirm('Clear all the ticks?')){S.done=[];save();render()}}};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.act)return ACT[b.dataset.act]();
+ if(b.dataset.open!==undefined){S.open=+b.dataset.open;save();render()}});
+render();
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('../sw.js').catch(()=>{});
+</script>
+</body>
+</html>

@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Santa Hat</title>
+<meta name="description" content="Put the hat on, tap their name, and the hat picks their team.">
+<meta name="theme-color" content="#0b2018">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Santa Hat">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<link rel="icon" href="../icon-192.png">
+<style>
+:root{--bg:#0b2018;--bg2:#163d2d;--panel:#07150f;--line:#2f6b52;--cream:#fff4e2;--dim:#bfe0cf;--gold:#ffc94d;--ink:#2a1200;
+ --font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg);color-scheme:dark;-webkit-text-size-adjust:100%}
+body{font:450 19px/1.4 var(--font);color:var(--cream);min-height:100vh;min-height:100dvh;overflow-x:hidden;
+ background:radial-gradient(120% 70% at 50% 0,var(--bg2),var(--bg) 70%) fixed;-webkit-user-select:none;user-select:none}
+input{-webkit-user-select:text;user-select:text}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+h1,h2{line-height:1.05;font-weight:850;letter-spacing:-.02em;text-wrap:balance;overflow-wrap:anywhere;outline:none}
+h2{font-size:24px}
+p{text-wrap:pretty;overflow-wrap:anywhere}
+.small{font-size:17px;color:var(--dim)}
+#app{max-width:600px;margin:0 auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;
+ padding:env(safe-area-inset-top) max(18px,env(safe-area-inset-right)) 0 max(18px,env(safe-area-inset-left))}
+.bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;min-height:60px;gap:8px;padding:6px 0;flex:none}
+.bar div{display:flex;gap:8px}
+.bar button,.homelink{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border-radius:12px;border:2px solid var(--line);background:none;font-size:16px;font-weight:650;color:var(--cream);text-decoration:none}
+main{flex:1;display:flex;flex-direction:column;gap:18px;padding:0 0 20px}
+section{display:grid;gap:10px}
+.acts{position:sticky;bottom:0;display:grid;gap:10px;padding:12px 0 calc(16px + env(safe-area-inset-bottom));flex:none;background:linear-gradient(transparent,var(--bg) 22px)}
+.btn{min-height:84px;width:100%;border-radius:22px;border:2px solid transparent;padding:10px 18px;background:var(--gold);color:var(--ink);font-size:27px;font-weight:850;line-height:1.1;transition:transform .1s}
+.btn small{display:block;font-size:16px;font-weight:650;opacity:.8;margin-top:3px}
+.btn:active{transform:scale(.97)}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+
+/* The hat */
+.stage{display:grid;justify-items:center;gap:6px;text-align:center}
+.hat{display:block;width:min(52vw,210px);overflow:visible}
+.hat .mouth{transform-box:fill-box;transform-origin:center;transform:scaleY(.25)}
+.hat.talk .mouth{animation:yap .22s ease-in-out infinite alternate}
+.hat.talk .tip{animation:sway .9s ease-in-out infinite alternate;transform-box:view-box;transform-origin:90px 120px}
+@keyframes yap{to{transform:scaleY(1)}}
+@keyframes sway{from{transform:rotate(-3deg)}to{transform:rotate(4deg)}}
+.state{font-size:21px;font-weight:650;color:var(--dim);min-height:1.4em}
+.ctrl{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.ctrl button{min-height:46px;padding:0 16px;border-radius:23px;border:2px solid var(--line);background:var(--panel);font-size:17px;font-weight:650}
+.ctrl button[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+
+.result{display:grid;gap:2px;padding:14px 18px;border-radius:22px;border:3px solid var(--c);background:var(--panel);text-align:center;animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
+.result .big{font-size:clamp(38px,12vw,58px);font-weight:900;line-height:1.02;color:var(--c);overflow-wrap:anywhere}
+@keyframes pop{from{transform:scale(.3);opacity:0}}
+
+/* Everything fits on one phone screen: hat and result on top, a grid of buttons, then the teams. */
+#app{height:100vh;height:100dvh;min-height:0}
+main{min-height:0;gap:10px;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+.top{display:flex;align-items:center;gap:12px;flex:none}
+.top .hat{width:96px;flex:none}
+.top .info{flex:1;min-width:0;display:grid;gap:6px}
+.top .state{font-size:18px;min-height:0}
+.result{padding:8px 12px;border-radius:16px}
+.result .small{font-size:15px}
+.result .big{font-size:clamp(24px,7vw,34px)}
+.grid{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(56px,1fr);gap:8px}
+.grid button{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;border-radius:18px;border:2px solid var(--line);background:var(--panel);padding:6px 8px;font-size:clamp(20px,6vw,26px);font-weight:800;line-height:1.1;text-align:center;transition:transform .1s;min-width:0}
+.grid button:active{transform:scale(.96)}
+.grid .tag{font-size:14px;font-weight:700;color:var(--c);overflow-wrap:anywhere}
+.grid .num{position:absolute;top:6px;left:9px;font-size:13px;color:var(--dim);font-weight:700}
+.grid .extra{color:var(--gold)}
+.grid .up{border-color:var(--gold);background:#2b2a10;box-shadow:0 0 0 3px rgba(255,201,77,.25)}
+.grid .now{border-color:var(--cream);background:var(--bg2)}
+.grid .done{opacity:.6;border-style:dashed}
+.teams{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:none}
+.tm{background:var(--panel);border-radius:14px;padding:8px 12px;border-top:5px solid var(--c);min-width:0}
+.tm h3{font-size:17px;color:var(--c);overflow-wrap:anywhere}
+.tm p{font-size:16px;font-weight:600;overflow-wrap:anywhere}
+.empty{color:var(--dim);font-size:15px}
+.nextgame{flex:none;display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:16px;border:2px solid var(--gold);color:var(--gold);font-size:19px;font-weight:800;text-decoration:none}
+.bar button.stop{border-color:var(--cream);background:var(--cream);color:var(--ink)}
+.conf{position:fixed;top:-24px;width:11px;height:17px;pointer-events:none;z-index:8;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(112vh) rotate(900deg)}}
+dialog{margin:auto;width:min(90vw,440px);border:2px solid var(--line);border-radius:24px;background:var(--panel);color:var(--cream);padding:24px}
+dialog::backdrop{background:rgba(0,0,0,.7)}
+dialog form{display:grid;gap:14px}
+dialog .btn{min-height:62px;font-size:22px}
+dialog .btn.alt{background:var(--panel);border-color:var(--line);color:var(--cream);min-height:56px;font-size:19px}
+dialog input{width:100%;height:56px;border-radius:14px;border:2px solid var(--c);background:var(--bg);padding:0 14px;font-size:21px;font-weight:700}
+dialog label{display:grid;gap:4px;font-size:16px;color:var(--dim)}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important}.conf{display:none}}
+</style>
+</head>
+<body>
+<div id="app">
+ <div class="bar"><a class="homelink" href="../index.html">Games</a><div><button class="stop" data-act="hush" id="hush" hidden>Stop</button><button data-act="rename">Team names</button><button data-act="restart">Start over</button></div></div>
+ <main>
+  <div class="top"><svg class="hat" viewBox="0 0 200 175" aria-hidden="true">
+   <g class="tip"><path fill="#d8172b" d="M30 138C36 86 70 38 132 26c30-6 46 8 44 30-12-12-30-13-44 0-18 17 22 50 36 82z"/><path fill="#a80f20" d="M132 56c-18 17 22 50 36 82h-24c-6-30-26-52-12-82z" opacity=".55"/><circle cx="176" cy="58" r="17" fill="#fff4e2"/></g>
+   <g fill="#2a0a0a"><ellipse cx="78" cy="98" rx="7" ry="9"/><ellipse cx="114" cy="96" rx="7" ry="9"/><path d="M66 84q12-8 22-1M104 81q11-6 21 2" stroke="#2a0a0a" stroke-width="4" fill="none" stroke-linecap="round"/><ellipse class="mouth" cx="96" cy="118" rx="16" ry="9"/></g>
+   <rect x="14" y="130" width="172" height="36" rx="18" fill="#fff4e2"/><path d="M30 148h12M60 142h10M92 152h12M124 143h10M152 150h12" stroke="#e5d6bd" stroke-width="5" stroke-linecap="round"/></svg>
+   <div class="info"><p class="state" id="state" aria-live="polite"></p><div id="res"></div></div></div>
+  <div class="grid" id="grid"></div>
+  <div class="teams" id="teams"></div>
+  <a class="nextgame" href="../order-of-play/index.html?after=2">Next game: 5 Second Rule ›</a>
+ </main>
+</div>
+<dialog id="ask"><form method="dialog"><h2 id="askT"></h2><p id="askP"></p><button class="btn" value="yes" id="askY"></button><button class="btn alt" value="no">Cancel</button></form></dialog>
+<dialog id="names"><form method="dialog"><h2>Team names</h2><p class="small">Once the teams have picked their names, type them here.</p><div id="nameFields" style="display:grid;gap:12px"></div><button class="btn" value="yes">Save</button><button class="btn alt" value="no">Cancel</button></form></dialog>
+<script>
+'use strict';
+/* Who goes up, in this order, and the team their recording announces. Recordings live in audio/. */
+const TEAMS=[{id:'red',name:'Team Red',color:'#ff5d6c'},{id:'green',name:'Team Green',color:'#4fdc8a'}];
+const ROSTER=[
+ {id:'shayal',name:'Shayal',team:'green'},
+ {id:'akshay',name:'Akshay',team:'red'},
+ {id:'aishu',name:'Aishu',team:'red'},
+ {id:'neel',name:'Neel',team:'red'},
+ {id:'anoksha',name:'Anoksha',team:'green'},
+ {id:'raju',name:'Raju',team:'green'}];
+
+const KEY='santa-hat-v3',$=q=>document.querySelector(q),pick=a=>a[Math.floor(Math.random()*a.length)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const fresh=()=>({intro:false,done:[],finale:false,last:null,names:{}});
+let S=load();
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.done))return Object.assign(fresh(),s)}catch(e){}return fresh()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const team=id=>TEAMS.find(t=>t.id===id);
+const tName=t=>(S.names[t.id]||'').trim()||t.name;
+const person=id=>ROSTER.find(p=>p.id===id);
+/* What the big button plays next. */
+function nextItem(){if(!S.intro)return{kind:'intro'};const p=ROSTER.find(q=>!S.done.includes(q.id));
+ if(p)return{kind:'person',p};return{kind:'finale'}}
+
+/* Recordings are loaded into memory when the page opens, so they start instantly and still play with no internet.
+   Opened straight from the computer, the browser won't allow that, so they play from the file instead. */
+const SRC={};
+['intro',...ROSTER.map(p=>p.id)].forEach(f=>{SRC[f]=`audio/${f}.mp3`;
+ fetch(`audio/${f}.mp3`).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>{SRC[f]=URL.createObjectURL(b)}).catch(()=>{})});
+SRC.outro='audio/outro.mp3';
+fetch('audio/outro.mp3').then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>{SRC.outro=URL.createObjectURL(b)}).catch(()=>{});
+
+/* Sound effects and keeping the screen on */
+let AC,lock;
+function wake(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state!=='running')AC.resume()}catch(e){}
+ try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+ (async()=>{try{if(!lock||lock.released)lock=await navigator.wakeLock.request('screen')}catch(e){}})()}
+function tone(f,at=0,d=.15,type='triangle',g=.2){if(!AC)return;try{const o=AC.createOscillator(),v=AC.createGain(),t=AC.currentTime+at;o.type=type;o.frequency.value=f;v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(g,t+.01);v.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(v).connect(AC.destination);o.start(t);o.stop(t+d+.03)}catch(e){}}
+const fanfare=()=>[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,[0,.12,.24,.36,.54,.66][i],i===5?.8:.16,'sawtooth',.09));
+function confetti(color){const C=[color||'#ffc94d','#fff4e2','#ffc94d'];
+ for(let i=0;i<50;i++){const c=document.createElement('div');c.className='conf';c.style.cssText=`left:${Math.random()*100}%;background:${C[i%3]};animation-duration:${2+Math.random()*2}s;animation-delay:${Math.random()*.5}s`;document.body.append(c);setTimeout(()=>c.remove(),5000)}}
+
+/* One player for everything, so starting anything stops whatever was playing. */
+const player=new Audio();player.preload='auto';
+let now=null,token=0;
+function stop(){token++;player.onended=player.onerror=null;player.pause();$('.hat').classList.remove('talk');
+ // Cut off before the team was announced: show it anyway.
+ if(now&&now.kind==='person')reveal(now.p,false);now=null}
+function play(item,src,said,done){stop();wake();now=item;const my=token;
+ const end=ok=>{if(my!==token)return;$('.hat').classList.remove('talk');const was=now;now=null;
+  if(!ok)setState('That recording didn’t play. Check the speaker is connected.');done&&done(was);update()};
+ player.onended=()=>end(true);player.onerror=()=>end(false);player.src=src;
+ $('.hat').classList.add('talk');setState(said);update();
+ const pr=player.play();if(pr)pr.catch(e=>{if(e&&e.name!=='AbortError')end(false)})}
+function setState(t){$('#state').textContent=t||''}
+
+function reveal(p,party){if(!S.done.includes(p.id))S.done.push(p.id);S.last=p.id;save();const t=team(p.team);
+ if(party){fanfare();confetti(t.color)}showLast();update()}
+function showLast(){const p=person(S.last);if(!p){$('#res').innerHTML='';return}const t=team(p.team);
+ $('#res').innerHTML=`<div class="result" style="--c:${t.color}"><p class="small">${esc(p.name)} is on</p><div class="big">${esc(tName(t))}</div></div>`}
+
+const waiting=()=>{const n=nextItem();return n.kind==='person'?`Waiting for ${n.p.name}…`:n.kind==='finale'?'Everyone has a team!':''};
+
+function playPerson(p){play({kind:'person',p},SRC[p.id],`Reading ${p.name}’s mind…`,()=>{reveal(p,true);setState(waiting())})}
+function playIntro(){play({kind:'intro'},SRC.intro,'Waking up…',()=>{S.intro=true;save();setState(`Take the hat off and call up ${ROSTER[0].name}.`);update()})}
+function playFinale(){play({kind:'finale'},SRC.outro,'Saying goodbye…',()=>{S.finale=true;save();fanfare();confetti();setState('Let the games begin!');update()})}
+
+/* The grid: intro, everyone in order, outro. The gold one is next. Any button can be pressed at any time. */
+function update(){const n=nextItem(),kind=now&&now.kind;
+ const cell=(attr,cls,label,tag,num)=>`<button ${attr} class="${cls}">${num?`<span class="num">${num}</span>`:''}${label}${tag?`<span class="tag">${tag}</span>`:''}</button>`;
+ const extra=(k,label,done)=>cell(`data-act="${k}"`,'extra '+(kind===k?'now':done?'done':n.kind===k?'up':''),label,kind===k?'Playing':done?'Played':'');
+ $('#grid').innerHTML=extra('intro','Intro',S.intro)+ROSTER.map((p,i)=>{const d=S.done.includes(p.id),t=team(p.team),on=now&&now.p===p;
+  return cell(`data-pick="${p.id}" style="--c:${on?'var(--cream)':t.color}"`,on?'now':n.p===p?'up':d?'done':'',esc(p.name),on?'Playing':d?esc(tName(t)):'',i+1)}).join('')+extra('finale','Outro',S.finale);
+ $('#teams').innerHTML=TEAMS.map(t=>{const m=ROSTER.filter(p=>p.team===t.id&&S.done.includes(p.id));
+  return`<div class="tm" style="--c:${t.color}"><h3>${esc(tName(t))}</h3>${m.length?`<p>${m.map(p=>esc(p.name)).join(', ')}</p>`:'<p class="empty">Nobody yet</p>'}</div>`}).join('');
+ $('#hush').hidden=!now}
+
+let onYes=null;
+function ask(title,text,yes,f){$('#askT').textContent=title;$('#askP').textContent=text;$('#askY').textContent=yes;onYes=f;$('#ask').returnValue='';$('#ask').showModal()}
+$('#ask').addEventListener('close',()=>{if($('#ask').returnValue==='yes'&&onYes)onYes();onYes=null});
+$('#names').addEventListener('close',()=>{if($('#names').returnValue!=='yes')return;
+ document.querySelectorAll('#nameFields input').forEach(i=>S.names[i.dataset.t]=i.value.trim());save();showLast();update()});
+
+const ACT={
+ intro:()=>playIntro(),finale:()=>playFinale(),
+ hush(){stop();setState(waiting());update()},
+ restart(){ask('Start over?','Everyone goes back in the hat, and the intro plays again first.','Start over',()=>{stop();Object.assign(S,{intro:false,done:[],finale:false,last:null});save();showLast();setState('');update()})},
+ rename(){$('#nameFields').innerHTML=TEAMS.map(t=>`<label style="--c:${t.color}">${esc(t.name)}<input data-t="${t.id}" value="${esc(S.names[t.id]||'')}" placeholder="${esc(t.name)}" maxlength="24" autocomplete="off" autocapitalize="words"></label>`).join('');
+  $('#names').returnValue='';$('#names').showModal()}};
+
+document.addEventListener('click',e=>{const b=e.target.closest('#app button');if(!b)return;
+ if(b.dataset.act)return ACT[b.dataset.act]();
+ if(b.dataset.pick)playPerson(person(b.dataset.pick))});
+document.addEventListener('pointerdown',wake,true);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&AC)wake()});
+showLast();setState(S.intro?waiting():'');update();
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('../sw.js').catch(()=>{});
+</script>
+</body>
+</html>
