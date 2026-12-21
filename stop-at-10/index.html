@@ -46,6 +46,7 @@ main.mid>*{max-width:100%}
 .btn.huge{min-height:150px;font-size:46px;border-radius:30px}
 .btn.alt{background:var(--panel);border-color:var(--line);color:var(--cream);min-height:66px;font-size:21px}
 :focus-visible{outline:3px solid #fff;outline-offset:3px}
+h1:focus,h1:focus-visible{outline:none}
 
 /* Ten-bauble ring: the game's mark */
 .ring{width:min(46vw,200px);height:min(46vw,200px);display:block}
@@ -132,7 +133,7 @@ function guests(s){let hat={};try{hat=(JSON.parse(localStorage.getItem('santa-ha
  if(s.screen==='setup'&&[0,1].every(blank)){s.teams=2;s.players=3;GUESTS.forEach((g,t)=>g.players.forEach((n,p)=>s.pn[t][p]=n))}
  GUESTS.forEach((g,t)=>{if(plain(s.tn[t]))s.tn[t]=(hat[g.hat]||'').trim()||g.name});return s}
 let S=guests(load()),live=null,stops=[],shownAt=0;
-function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.tn&&s.pn&&Array.isArray(s.times)&&['setup','ready','result','final'].includes(s.screen)){const o=Object.assign(fresh(),s);if(o.screen==='result'&&!o.att.length)o.screen='ready';return o}}catch(e){}return fresh()}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.tn&&s.pn&&Array.isArray(s.times)&&['setup','ready','result','best','final'].includes(s.screen)){const o=Object.assign(fresh(),s);if(o.screen==='result'&&!o.att.length)o.screen='ready';return o}}catch(e){}return fresh()}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 const total=()=>S.teams*S.players;
 const who=i=>{const t=Math.floor(i/S.players),p=i%S.players;return{t,p,team:S.tn[t].trim()||`Team ${t+1}`,name:S.pn[t][p].trim()||`Player ${p+1}`}};
@@ -203,7 +204,11 @@ const V={
   return{mid:`Player ${i+1} of ${total()}`,cls:'mid',html:`<p class="small" style="font-size:20px">${esc(w.team)}, ${esc(w.name)} · try ${k} of ${TRIES}</p>${perfect?'<h1 class="perfect" tabindex="-1">PERFECT!</h1>':''}<div class="time">${sec(cs)}<small> s</small></div><div class="off">${signed(cs)}</div>
    <div class="gauge" aria-hidden="true"><i></i><b style="left:${x}%"></b><span style="left:50%">10</span></div><p class="say">${S.line}</p>
    ${k>1?`<p class="small" style="font-size:19px">${done?'Best of the three':'Best so far'}: <b style="color:var(--gold)">${sec(b)} s</b> (${signed(b)})</p>`:''}`,
-   acts:`<button class="btn" data-act="next">${!done?`Try ${k+1} of ${TRIES}`:last?'See the results':'Next player'}</button><button class="btn alt" data-act="mistake">Mistake: don’t count that try</button>`}},
+   acts:`<button class="btn" data-act="next">${!done?`Try ${k+1} of ${TRIES}`:'See their best time'}</button><button class="btn alt" data-act="mistake">Mistake: don’t count that try</button>`}},
+ best(){const i=S.times.length-1,cs=S.times[i],w=who(i),last=i+1>=total(),d=Math.abs(cs-TARGET);
+  return{mid:`Player ${i+1} of ${total()}`,cls:'mid',html:`<p class="t" style="font-size:24px;color:var(--gold);font-weight:700">${esc(w.team)}</p><h1 tabindex="-1">${esc(w.name)}</h1><p class="small" style="font-size:20px">Best of ${TRIES} tries</p>
+   <div class="time">${sec(cs)}<small> s</small></div><div class="off">${signed(cs)}</div>${d===0?'<p class="perfect" style="font-size:44px;font-weight:850">PERFECT!</p>':''}`,
+   acts:`<button class="btn" data-act="after">${last?'See the results':`Next player: ${esc(who(i+1).name)}`}</button>`}},
  final(){const r=score(S.times,S.teams,S.players),avg=avgText(r.sums,S.players),team=t=>esc(who(t*S.players).team),order=S.times.map((_,i)=>i).sort((a,b)=>r.dist[a]-r.dist[b]||a-b),tOrder=r.sums.map((_,t)=>t).sort((a,b)=>r.sums[a]-r.sums[b]||a-b);
   const st=S.done?3:(live2.step||0),many=S.games>1,tie=r.bestPlayers.length>1,tt=r.bestTeams.length>1;
   return{html:`<h1 tabindex="-1">Results</h1>
@@ -232,7 +237,8 @@ const ACT={
  start(){for(let t=0;t<6;t++){S.tn[t]=S.tn[t].trim()||`Team ${t+1}`;for(let p=0;p<10;p++)S.pn[t][p]=S.pn[t][p].trim()||`Player ${p+1}`}newRound();S.games=0;S.totals=[0,0,0,0,0,0];go('ready')},
  turn:startTurn,
  next(){if(S.att.length<TRIES)return go('ready');
-  S.times.push(best(S.att));S.att=[];if(S.times.length>=total())finish();else go('ready')},
+  S.times.push(best(S.att));S.att=[];go('best')},
+ after(){if(S.times.length>=total())finish();else go('ready')},
  mistake(){S.att.pop();S.line='';go('ready');toast('That try doesn’t count. Have another go.')},
  again(){newRound();go('ready')},new(){newRound();go('setup')},
  mute(){S.mute=!S.mute;save();const b=$('[data-act=mute]');b.textContent=S.mute?'Sound is off':'Sound is on';b.setAttribute('aria-pressed',S.mute);if(!S.mute)SFX.beep()},
