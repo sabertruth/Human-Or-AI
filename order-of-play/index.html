@@ -32,6 +32,7 @@ p{text-wrap:pretty;overflow-wrap:anywhere}
 .bar span{font-size:17px;color:var(--dim);font-weight:650}
 main{flex:1;display:flex;flex-direction:column;gap:14px;padding:4px 0 24px}
 :focus-visible{outline:3px solid #fff;outline-offset:3px}
+h1:focus,h1:focus-visible{outline:none}
 
 /* The list */
 .list{list-style:none;padding:0;display:grid;gap:8px}
@@ -56,6 +57,10 @@ main{flex:1;display:flex;flex-direction:column;gap:14px;padding:4px 0 24px}
 .say::before{content:"“"}.say::after{content:"”"}
 .note{font-size:18px;color:var(--dim);font-style:italic;background:var(--panel);border-radius:14px;padding:10px 14px}
 .note::before{content:"Do this: ";font-style:normal;font-weight:750;color:var(--cream)}
+.factbtn{justify-self:start;min-height:48px;padding:0 18px;border-radius:24px;border:2px solid #7fd3ff;background:none;color:#7fd3ff;font-size:18px;font-weight:750}
+.factbtn[aria-expanded=true]{display:none}
+.fact{font-size:clamp(21px,5.6vw,25px);line-height:1.35;background:#0f2a3d;border:2px solid #7fd3ff;border-radius:16px;padding:12px 16px;animation:in .3s}
+.fact::before{content:"Fun fact: ";font-weight:800;color:#7fd3ff}
 .app{display:flex;align-items:center;justify-content:center;min-height:58px;border-radius:16px;border:2px solid var(--gold);color:var(--gold);font-size:20px;font-weight:800;text-decoration:none}
 .acts{position:sticky;bottom:0;display:grid;grid-template-columns:1fr 2fr;gap:10px;padding:12px 0 calc(16px + env(safe-area-inset-bottom));flex:none;background:linear-gradient(transparent,var(--bg) 22px)}
 .btn{min-height:68px;border-radius:20px;border:2px solid transparent;background:var(--gold);color:var(--ink);font-size:22px;font-weight:850;line-height:1.1;padding:8px 12px}
@@ -81,6 +86,7 @@ const GAMES=[
  {t:'Egg Drop',parts:[{first:'Hold up the eggs with faces drawn on.',say:'Meet Gerald and Brenda. They have their whole lives ahead of them. You have 15 minutes to build them something that will save them from a terrible fall. Their families are counting on you.'}]},
  {t:'Darts Challenge',parts:[{say:'Three darts each. Aim for the big numbers. Avoid the wall. Avoid the dog. Avoid me. Let’s play darts.',note:'Introduce each thrower like a pro walking out: “From the BBQ end… the Prawn Destroyer!”'}]},
  {t:'Wrap a Human',parts:[{say:'Christmas is about wrapping things up nicely. Today, that thing is one of your teammates. Five minutes. Make them a masterpiece. Then they’ll walk the runway, and I’ll judge them harshly.'}]},
+ {t:'2000s Game Show',k:'TV, movies, music and culture',parts:[{say:'Welcome back to the 2000s. Low-rise jeans. Frosted tips. Ringtones you paid five dollars for. Today’s questions cover TV, movies, music and the big moments of the decade. Confer with your team, answer with confidence, and if you don’t know… just say “Nokia”. It was usually the answer.'}]},
  {t:'Taskmaster',k:'Grape catch, Stop at 10',app:['../stop-at-10/index.html','Open Stop at 10'],parts:[
   {h:'Grape catch',say:'These grapes are imported from the finest vineyards of Coles. Throw one. Catch it in a teammate’s mouth. The furthest distance wins. Do not waste my grapes.'},
   {h:'Stop at 10',say:'Ten seconds. No clock, no numbers, just you and your inner sense of time. The phone will judge you. The phone does not lie.'}]},
@@ -88,7 +94,25 @@ const GAMES=[
  {t:'Soda Can Challenge',parts:[{first:'Put on the goggles.',say:'Science. Fizz. Pressure. Shake the can, open it without losing a drop, and I’ll weigh what’s left. Every gram you lose is a gram of shame.'}]},
  {t:'Water in the Face',k:'Double points',parts:[{first:'Roll up your sleeves very slowly.',say:'Final game. Double points. Pick a category, guess the words, and pray you don’t say the secret one. I’ve been looking forward to this all day.'}]}];
 
-const KEY='order-of-play-v1',$=q=>document.querySelector(q);
+/* A fact to read out before each game, one per part, in the same order as GAMES. */
+const FACTS=[
+ ['The Human Knot is a real maths puzzle. Knot theory says some tangles can’t be undone without letting go, and some end up as two separate circles. So if this goes badly, blame maths.'],
+ ['Lots of people think Coca-Cola made Santa wear red. Not true: he was already in red in cartoons from the 1800s, decades before the famous Coke ads.'],
+ ['Scientists at Rutgers University tested the five-second rule in 2016. Bacteria can jump onto dropped food in less than one second. So tonight, five seconds is very generous.'],
+ ['There’s a World Hide and Seek Championship. It’s held every year in an abandoned village in Italy.',
+  'The first rubber balloons were made in 1824 by the scientist Michael Faraday, for experiments with hydrogen. He did not use them for parties.',
+  'A skewer can go through a balloon without popping it, if you go in where the rubber is least stretched: next to the knot, and the dark patch at the top.'],
+ ['The board game Taboo came out in 1989. It has ruined friendships ever since.'],
+ ['An egg is surprisingly strong at its ends. Its arched shape spreads out pressure, which is why it’s hard to crush one by squeezing it end to end in your hand. Dropping it is a different story.'],
+ ['On a regulation dartboard, the bullseye is 1.73 metres off the floor, and the throwing line is 2.37 metres away. Tonight’s regulations are a bit looser.'],
+ ['Making an Egyptian mummy took about seventy days from start to finish. You’ve got five minutes.'],
+ ['The first iPod came out in 2001. Its big selling point: a thousand songs in your pocket. Today your phone could hold that many in a few minutes of downloading.'],
+ ['The world record for catching a thrown grape in your mouth is 99.8 metres. An American man called Paul Tavilla caught it in 1991. That’s about the length of a football field.',
+  'Your sense of time changes with body temperature. In the 1930s, a scientist noticed his wife counted a minute too fast when she had a fever. So if you’re hot tonight, count slower.'],
+ ['The idea behind most front door locks today, pins that drop into a bolt, goes back to ancient Egypt, around four thousand years ago. Their locks and keys were made of wood.'],
+ ['A sealed can of soft drink holds about two to three times normal air pressure. That’s why it fights back.'],
+ ['Your body is about sixty percent water. So, technically, you’re all mostly ammunition.']];
+const KEY='order-of-play-v2',$=q=>document.querySelector(q);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 let S={done:[],open:null};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.done))S=Object.assign(S,s)}catch(e){}
@@ -103,8 +127,8 @@ function list(){const up=next();return`<div class="bar"><a href="../index.html">
  <ol class="list">${GAMES.map((g,i)=>`<li><button data-open="${i}" class="${S.done.includes(i)?'done':i===up?'up':''}"><span class="n">${S.done.includes(i)?'✓':i+1}</span><span class="t"><b>${esc(g.t)}</b>${g.k?`<i>${esc(g.k)}</i>`:''}</span></button></li>`).join('')}</ol></main>`}
 function card(i){const g=GAMES[i],last=i===GAMES.length-1;
  return`<div class="bar"><button data-act="close">All games today</button><span>${i+1} of ${GAMES.length}</span></div>
- <main class="card"><p class="num">Game ${i+1}${g.k?' · '+esc(g.k):''}</p><h1 tabindex="-1">${esc(g.t)}</h1>
- ${g.parts.map(p=>`<div class="part">${p.h?`<h2>${esc(p.h)}</h2>`:''}${[['note',p.first],['say',p.say],['note',p.then],['say',p.after],['note',p.note]].filter(x=>x[1]).map(([c,x])=>`<p class="${c}">${esc(x)}</p>`).join('')}</div>`).join('')}
+ <main class="card"><p class="num">Game ${i+1}${g.k&&!g.parts.some(p=>p.h)?' · '+esc(g.k):''}</p><h1 tabindex="-1">${esc(g.t)}</h1>
+ ${g.parts.map((p,j)=>`<div class="part">${p.h?`<h2>${esc(p.h)}</h2>`:''}${FACTS[i]&&FACTS[i][j]?`<button class="factbtn" data-fact aria-expanded="false">Fun fact first</button><p class="fact" hidden>${esc(FACTS[i][j])}</p>`:''}${[['note',p.first],['say',p.say],['note',p.then],['say',p.after],['note',p.note]].filter(x=>x[1]).map(([c,x])=>`<p class="${c}">${esc(x)}</p>`).join('')}</div>`).join('')}
  ${g.app?`<a class="app" href="${g.app[0]}">${esc(g.app[1])}</a>`:''}</main>
  <div class="acts"><button class="btn alt" data-act="prev" ${i?'':'disabled'}>Back</button><button class="btn" data-act="done">${last?'Done, that’s all!':'Done, next game'}</button></div>`}
 function render(){$('#app').innerHTML=S.open===null?list():card(S.open);scrollTo(0,0);const h=$('#app h1');if(h)h.focus({preventScroll:true})}
@@ -114,6 +138,7 @@ const ACT={
  done(){const i=S.open;if(!S.done.includes(i))S.done.push(i);S.open=i<GAMES.length-1?i+1:null;save();render()},
  reset(){if(confirm('Clear all the ticks?')){S.done=[];save();render()}}};
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.fact!==undefined){b.setAttribute('aria-expanded','true');b.nextElementSibling.hidden=false;return}
  if(b.dataset.act)return ACT[b.dataset.act]();
  if(b.dataset.open!==undefined){S.open=+b.dataset.open;save();render()}});
 render();

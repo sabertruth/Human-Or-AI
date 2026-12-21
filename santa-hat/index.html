@@ -82,6 +82,7 @@ main{min-height:0;gap:10px;padding-bottom:calc(10px + env(safe-area-inset-bottom
 .tm p{font-size:16px;font-weight:600;overflow-wrap:anywhere}
 .empty{color:var(--dim);font-size:15px}
 .nextgame{flex:none;display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:16px;border:2px solid var(--gold);color:var(--gold);font-size:19px;font-weight:800;text-decoration:none}
+[hidden]{display:none!important}
 .bar button.stop{border-color:var(--cream);background:var(--cream);color:var(--ink)}
 .conf{position:fixed;top:-24px;width:11px;height:17px;pointer-events:none;z-index:8;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(112vh) rotate(900deg)}}
@@ -207,7 +208,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('#app button');if
  if(b.dataset.pick)playPerson(person(b.dataset.pick))});
 document.addEventListener('pointerdown',wake,true);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&AC)wake()});
-showLast();setState(S.intro?waiting():'');update();
+showLast();setState(S.intro?waiting():'Tap Intro to wake the hat.');update();
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('../sw.js').catch(()=>{});
 </script>
 </body>
