@@ -132,7 +132,7 @@ function card(i){const g=GAMES[i],last=i===GAMES.length-1;
  <main class="card"><p class="num">Game ${i+1}${g.k&&!g.parts.some(p=>p.h)?' · '+esc(g.k):''}</p><h1 tabindex="-1">${esc(g.t)}</h1>
  ${g.parts.map((p,j)=>`<div class="part">${p.h?`<h2>${esc(p.h)}</h2>`:''}${FACTS[i]&&FACTS[i][j]?`<button class="factbtn" data-fact aria-expanded="false">Fun fact first</button><p class="fact" hidden>${esc(FACTS[i][j])}</p>`:''}${[['note',p.first],['say',p.say],['note',p.then],['say',p.after],['note',p.note]].filter(x=>x[1]).map(([c,x])=>`<p class="${c}">${esc(x)}</p>`).join('')}</div>`).join('')}
  ${g.app?`<a class="app" href="${g.app[0]}">${esc(g.app[1])}</a>`:''}</main>
- <div class="acts"><button class="btn alt" data-act="prev" ${i?'':'disabled'}>Back</button><button class="btn" data-act="done">${last?'Done, that’s all!':'Done, next game'}</button></div>`}
+ <div class="acts"><button class="btn alt" data-act="prev" ${i?'':'disabled'}>Back</button><button class="btn" data-act="done">${last?'Done, that’s all!':`Next game: ${esc(GAMES[i+1].t)} ›`}</button></div>`}
 function render(){$('#app').innerHTML=S.open===null?list():card(S.open);scrollTo(0,0);const h=$('#app h1');if(h)h.focus({preventScroll:true})}
 const ACT={
  close(){S.open=null;save();render()},
