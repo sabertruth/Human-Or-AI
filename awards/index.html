@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Christmas Awards</title>
+<meta name="description" content="Pick tonight's winners, then reveal them one by one on the TV.">
+<meta name="theme-color" content="#180a10">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Awards">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<link rel="icon" href="../icon-192.png">
+<style>
+:root{--bg:#180a10;--bg2:#40162a;--panel:#0d0408;--line:#6b3247;--cream:#fff4e2;--dim:#e8cdd6;--gold:#ffc94d;--ink:#2a1200;
+ --font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--serif:Georgia,"Noto Serif","Times New Roman",serif}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg);color-scheme:dark;-webkit-text-size-adjust:100%}
+body{font:450 19px/1.4 var(--font);color:var(--cream);min-height:100vh;min-height:100dvh;overflow-x:hidden;-webkit-user-select:none;user-select:none;
+ background:radial-gradient(120% 70% at 50% 0,var(--bg2),var(--bg) 70%) fixed}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+h1,h2{line-height:1.05;font-weight:850;letter-spacing:-.02em;text-wrap:balance;overflow-wrap:anywhere;outline:none}
+p{text-wrap:pretty;overflow-wrap:anywhere}
+.small{font-size:17px;color:var(--dim)}
+#app{max-width:640px;margin:0 auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;
+ padding:env(safe-area-inset-top) max(18px,env(safe-area-inset-right)) 0 max(18px,env(safe-area-inset-left))}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:60px;flex:none}
+.bar button,.bar a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:12px;border:2px solid var(--line);background:none;font-size:16px;font-weight:650;color:var(--cream);text-decoration:none}
+.bar span{font-size:16px;color:var(--dim);font-weight:650}
+main{flex:1;display:flex;flex-direction:column;gap:14px;padding:4px 0 24px}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+h1:focus,h1:focus-visible{outline:none}
+.acts{position:sticky;bottom:0;display:grid;grid-template-columns:1fr 2fr;gap:10px;padding:12px 0 calc(16px + env(safe-area-inset-bottom));flex:none;background:linear-gradient(transparent,var(--bg) 22px)}
+.acts.one{grid-template-columns:1fr}
+.btn{min-height:68px;border-radius:20px;border:2px solid transparent;background:var(--gold);color:var(--ink);font-size:22px;font-weight:850;line-height:1.1;padding:8px 12px;text-decoration:none;display:flex;align-items:center;justify-content:center;text-align:center}
+.btn.alt{background:var(--panel);border-color:var(--line);color:var(--cream);font-size:19px}
+.btn:disabled{opacity:.35}
+
+/* Set up: pick a winner for each award */
+.warn{background:#3d2a05;border:2px solid var(--gold);border-radius:16px;padding:10px 14px;font-size:17px}
+.warn b{color:var(--gold)}
+.aw{display:grid;gap:8px;background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:12px 14px}
+.aw.set{border-color:var(--gold)}
+.aw h2{font-size:22px}
+.aw .g{font-size:14px;font-weight:750;color:var(--gold);letter-spacing:.05em;text-transform:uppercase}
+.aw .f{font-size:16px;color:var(--dim)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding-top:2px}
+.chips button{min-height:44px;padding:0 14px;border-radius:22px;border:2px solid var(--c);background:none;font-size:17px;font-weight:700}
+.chips button[aria-pressed=true]{background:var(--c);color:var(--ink)}
+
+/* The show: big, centred, made for the TV */
+.show main{justify-content:center;align-items:center;text-align:center;gap:min(2.2vh,16px);padding:0 0 8px}
+.show #app{max-width:1100px}
+.kicker{font-size:clamp(15px,min(3.6vw,3.4vh),26px);font-weight:800;color:var(--gold);letter-spacing:.12em;text-transform:uppercase}
+.trophy{height:min(20vh,30vw);width:auto;filter:drop-shadow(0 0 24px rgba(255,201,77,.35))}
+.show h1{font-family:var(--serif);font-weight:700;font-size:clamp(32px,min(11vw,9.5vh),104px);letter-spacing:-.01em}
+.for{font-size:clamp(19px,min(5.2vw,4.4vh),40px);color:var(--dim);max-width:24em;line-height:1.3}
+.drum{font-family:var(--serif);font-style:italic;font-size:clamp(26px,min(8vw,6.5vh),64px);color:var(--gold)}
+.drum span{animation:blink 1s infinite}.drum span:nth-child(2){animation-delay:.2s}.drum span:nth-child(3){animation-delay:.4s}
+@keyframes blink{50%{opacity:.15}}
+.shake{animation:shake .12s infinite}
+@keyframes shake{25%{transform:rotate(-2deg)}75%{transform:rotate(2deg)}}
+.win{display:grid;gap:4px;padding:min(2vh,16px) min(5vw,40px);border-radius:28px;border:4px solid var(--c);background:var(--panel);box-shadow:0 0 50px color-mix(in srgb,var(--c) 45%,transparent);animation:pop .7s cubic-bezier(.2,1.6,.4,1)}
+.win .name{font-size:clamp(46px,min(16vw,14vh),150px);font-weight:900;line-height:1;color:var(--c);overflow-wrap:anywhere}
+.win .sub{font-size:clamp(17px,min(4.4vw,3.6vh),32px);font-weight:700;color:var(--dim)}
+@keyframes pop{from{transform:scale(.2);opacity:0}}
+.show .acts{max-width:640px;width:100%;margin:0 auto}
+@media (max-height:520px){.trophy{display:none}.show .bar{min-height:50px}.show .btn{min-height:56px}}
+.conf{position:fixed;top:-24px;width:11px;height:17px;pointer-events:none;z-index:8;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(112vh) rotate(900deg)}}
+dialog{margin:auto;width:min(90vw,440px);border:2px solid var(--line);border-radius:24px;background:var(--panel);color:var(--cream);padding:24px}
+dialog::backdrop{background:rgba(0,0,0,.8)}
+dialog form{display:grid;gap:14px}
+dialog .btn{width:100%;min-height:62px}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important}.conf{display:none}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<dialog id="ask"><form method="dialog"><h2 id="askT"></h2><p id="askP"></p><button class="btn" value="yes" id="askY"></button><button class="btn alt" value="no">Cancel</button></form></dialog>
+<script>
+'use strict';
+/* The awards, in the order they're revealed. team:1 means only a team can win it. */
+const AWARDS=[
+ {id:'dressed',g:'All night',t:'Best Dressed',f:'For the finest Christmas outfit in the room'},
+ {id:'knot',g:'Human Knot',t:'The Pretzel Award',f:'For the most impossible shape in the Human Knot'},
+ {id:'five',g:'5 Second Rule',t:'The Brain Freeze Award',f:'For the longest five seconds of silence'},
+ {id:'hide',g:'Hide from the Taskmaster',t:'Master of Disguise',f:'For the best, or worst, hiding spot of the night'},
+ {id:'balloon',g:'Balloons',t:'The Balloon Whisperer',f:'For keeping the balloon’s dream alive'},
+ {id:'word',g:'Word It Out',t:'The Yellow Post-it',f:'For breaking the most rules in Word It Out'},
+ {id:'egg',g:'Egg Drop',t:'Gerald and Brenda’s Guardian Angel',f:'For saving, or failing to save, Gerald and Brenda'},
+ {id:'darts',g:'Darts Challenge',t:'The Prawn Destroyer',f:'For the most dangerous throw of the night'},
+ {id:'wrap',g:'Wrap a Human',t:'Supermodel of the Year',f:'For owning the runway'},
+ {id:'quiz',g:'2000s Game Show',t:'The Nokia Award',f:'For the most confident wrong answer'},
+ {id:'grape',g:'Grape catch',t:'The Golden Grape',f:'For the best catch, or the most grapes wasted'},
+ {id:'ten',g:'Stop at 10',t:'The Broken Clock',f:'For the worst sense of time in the room'},
+ {id:'heist',g:'The Christmas Heist',t:'Master Thief',f:'For the fastest fingers on the lock'},
+ {id:'buzz',g:'Buzz Wire',t:'Steadiest Hands in the Bank',f:'For getting out with the loot without a single buzz'},
+ {id:'soda',g:'Soda Can Challenge',t:'The Grams of Shame',f:'For losing the most soda'},
+ {id:'water',g:'Water in the Face',t:'The Drowned Rat',f:'For the wettest face of the night'},
+ {id:'champs',g:'The big one',t:'Champions of Christmas',f:'For the team with the most points tonight',team:1}];
+/* The same players and teams as the Santa Hat. Team names come from the Santa Hat page once they're typed in there. */
+const TEAMS={red:{name:'Team Red',color:'#ff5d6c'},green:{name:'Team Green',color:'#4fdc8a'}};
+const PLAYERS=[['shayal','Shayal','green'],['akshay','Akshay','red'],['aishu','Aishu','red'],['neel','Neel','red'],['anoksha','Anoksha','green'],['raju','Raju','green']].map(([id,name,team])=>({id,name,team}));
+
+const KEY='awards-v1',$=q=>document.querySelector(q);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let S={win:{},mode:'setup',i:0,stage:'title'};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.win)S=Object.assign(S,s)}catch(e){}
+if(S.stage==='drum')S.stage='title';
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+function teamName(id){let n='';try{n=JSON.parse(localStorage.getItem('santa-hat-v3')).names[id]||''}catch(e){}return n.trim()||TEAMS[id].name}
+/* A winner is a player's id, or team:red / team:green. */
+function who(w){if(w.startsWith('team:')){const t=w.slice(5);return{name:teamName(t),sub:'',c:TEAMS[t].color}}
+ const p=PLAYERS.find(x=>x.id===w);return p?{name:p.name,sub:teamName(p.team),c:TEAMS[p.team].color}:null}
+const options=a=>[...(a.team?[]:PLAYERS.map(p=>[p.id,p.name,TEAMS[p.team].color])),...Object.keys(TEAMS).map(t=>['team:'+t,teamName(t),TEAMS[t].color])];
+/* The show: a welcome card, every award that has a winner, then a goodbye card. */
+const shown=()=>AWARDS.filter(a=>S.win[a.id]&&who(S.win[a.id]));
+const slides=()=>[{kind:'intro'},...shown().map(a=>({kind:'award',a})),{kind:'end'}];
+
+const TROPHY=`<svg class="trophy" viewBox="0 0 120 140" aria-hidden="true"><path fill="#ffc94d" d="M30 8h60v34a30 30 0 0 1-60 0z"/><path fill="none" stroke="#ffc94d" stroke-width="7" d="M30 18H14v8a18 18 0 0 0 18 18M90 18h16v8a18 18 0 0 1-18 18"/><path fill="#e0a72a" d="M52 70h16v26H52z"/><path fill="#ffc94d" d="M36 96h48l6 14H30z"/><rect x="24" y="110" width="72" height="18" rx="4" fill="#8a3a1a"/><path fill="#fff4e2" opacity=".35" d="M40 14h8v30a20 20 0 0 0 6 14 22 22 0 0 1-14-20z"/><path fill="#fff4e2" d="m60 20 4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z"/></svg>`;
+
+function setup(){const n=shown().length;
+ return`<div class="bar"><a href="../index.html">Games</a>${n?'<button data-act="clear">Clear winners</button>':''}</div>
+ <main><h1 tabindex="-1" style="font-size:clamp(34px,10vw,48px)">The Awards</h1>
+ <p class="warn"><b>Pick the winners before you share your screen.</b> This page shows them all. Once the show starts, each winner stays hidden until you open their envelope.</p>
+ <p class="small">Awards set to None are skipped in the show.</p>
+ ${AWARDS.map(a=>`<section class="aw${S.win[a.id]?' set':''}"><p class="g">${esc(a.g)}</p><h2>${esc(a.t)}</h2><p class="f">${esc(a.f)}</p>
+  <div class="chips">${options(a).map(([w,name,c])=>`<button data-a="${a.id}" data-w="${w}" style="--c:${c}" aria-pressed="${S.win[a.id]===w}">${esc(name)}</button>`).join('')}<button data-a="${a.id}" data-w="" style="--c:var(--dim)" aria-pressed="${!S.win[a.id]}">None</button></div></section>`).join('')}</main>
+ <div class="acts one"><button class="btn" data-act="start" ${n?'':'disabled'}>${n?`Start the show: ${n} award${n>1?'s':''}`:'Pick a winner to start'}</button></div>`}
+
+function show(){const L=slides(),i=Math.min(S.i,L.length-1),s=L[i],n=L.length-2;let body,next;
+ if(s.kind==='intro'){body=`${TROPHY}<p class="kicker">Christmas 2026</p><h1 tabindex="-1">The Christmas Awards</h1><p class="for">Celebrating tonight’s finest moments. And the others.</p>`;next='Open the first award'}
+ else if(s.kind==='end'){body=`${TROPHY}<h1 tabindex="-1">Merry Christmas!</h1><p class="for">Thank you for playing. Same time next year?</p>`;next=null}
+ else{const a=s.a,w=who(S.win[a.id]),last=i===n;
+  body=`<p class="kicker">${a.id==='champs'?'The final award':`Award ${i} of ${n}`}</p>${S.stage==='won'?'':TROPHY}<h1 tabindex="-1">${esc(a.t)}</h1><p class="for">${esc(a.f)}</p>`+
+   (S.stage==='drum'?'<p class="drum shake">And the winner is<span>.</span><span>.</span><span>.</span></p>':'')+
+   (S.stage==='won'?`<div class="win" style="--c:${w.c}"><div class="name">${esc(w.name)}</div>${w.sub?`<div class="sub">${esc(w.sub)}</div>`:''}</div>`:'');
+  next=S.stage==='title'?'Open the envelope':S.stage==='drum'?null:last?'Finish':'Next award'}
+ return`<div class="bar"><button data-act="exit">Exit show</button><span>${s.kind==='award'?`${i} of ${n}`:''}</span></div>
+ <main>${body}</main>
+ <div class="acts${i?'':' one'}">${i?`<button class="btn alt" data-act="back" ${S.stage==='drum'?'disabled':''}>Back</button>`:''}${next?`<button class="btn" data-act="next">${next}</button>`:s.kind==='end'?'<a class="btn" href="../index.html">All games</a>':'<button class="btn" disabled>…</button>'}</div>`}
+
+function render(){document.body.classList.toggle('show',S.mode==='show');$('#app').innerHTML=S.mode==='show'?show():setup();
+ if(S.mode!=='show'||S.stage!=='won')scrollTo(0,0);const h=$('#app h1');if(h)h.focus({preventScroll:true})}
+
+/* Sound: a drumroll and cymbal, then a fanfare. Made in the browser, so it works offline. */
+let AC,lock,NOISE;
+function wake(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state!=='running')AC.resume()}catch(e){}
+ try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+ (async()=>{try{if(!lock||lock.released)lock=await navigator.wakeLock.request('screen')}catch(e){}})()}
+function tone(f,at=0,d=.15,type='triangle',g=.2){if(!AC)return;try{const o=AC.createOscillator(),v=AC.createGain(),t=AC.currentTime+at;o.type=type;o.frequency.value=f;v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(g,t+.01);v.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(v).connect(AC.destination);o.start(t);o.stop(t+d+.03)}catch(e){}}
+function hit(at,d,g,type,freq){if(!AC)return;try{if(!NOISE){NOISE=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate);const a=NOISE.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1}
+ const s=AC.createBufferSource(),f=AC.createBiquadFilter(),v=AC.createGain(),t=AC.currentTime+at;s.buffer=NOISE;f.type=type;f.frequency.value=freq;
+ v.gain.setValueAtTime(g,t);v.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(f).connect(v).connect(AC.destination);s.start(t,Math.random());s.stop(t+d+.05)}catch(e){}}
+const ROLL=2.6;
+function drumroll(){for(let t=0;t<ROLL;t+=.05)hit(t,.07,.12+.4*t/ROLL,'bandpass',1100);hit(ROLL,1.6,.45,'highpass',4500)}
+const fanfare=()=>[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,[0,.12,.24,.36,.54,.66][i],i===5?.9:.16,'sawtooth',.09));
+function confetti(c,n=60){const C=[c||'#ffc94d','#fff4e2','#ffc94d'];
+ for(let i=0;i<n;i++){const d=document.createElement('div');d.className='conf';d.style.cssText=`left:${Math.random()*100}%;background:${C[i%3]};animation-duration:${2+Math.random()*2.5}s;animation-delay:${Math.random()*.8}s`;document.body.append(d);setTimeout(()=>d.remove(),6000)}}
+
+let timer=null;
+function openEnvelope(){const s=slides()[S.i];S.stage='drum';render();drumroll();
+ timer=setTimeout(()=>{timer=null;S.stage='won';save();render();fanfare();const big=s.a.id==='champs',c=who(S.win[s.a.id]).c;
+  confetti(c,big?140:60);if(big)setTimeout(()=>{fanfare();confetti(c,100)},1200)},ROLL*1000)}
+
+let onYes=null;
+function ask(title,text,yes,f){$('#askT').textContent=title;$('#askP').textContent=text;$('#askY').textContent=yes;onYes=f;$('#ask').returnValue='';$('#ask').showModal()}
+$('#ask').addEventListener('close',()=>{if($('#ask').returnValue==='yes'&&onYes)onYes();onYes=null});
+
+const ACT={
+ start(){S.mode='show';S.i=0;S.stage='title';save();wake();render()},
+ next(){const L=slides(),s=L[S.i];if(!s)return;
+  if(s.kind==='award'&&S.stage==='title')return openEnvelope();
+  if(S.stage==='drum')return;
+  if(S.i<L.length-1){S.i++;S.stage='title';save();render()}},
+ back(){if(S.stage==='drum')return;
+  if(S.stage==='won'){S.stage='title'}else if(S.i>0){S.i--;S.stage=slides()[S.i].kind==='award'?'won':'title'}save();render()},
+ exit(){ask('Exit the show?','The setup page shows every winner. Stop sharing your screen first if any are still secret.','Exit the show',()=>{clearTimeout(timer);timer=null;S.mode='setup';S.stage='title';save();render()})},
+ clear(){ask('Clear all the winners?','Every award goes back to having no winner.','Clear winners',()=>{S.win={};save();render()})}};
+
+document.addEventListener('click',e=>{const b=e.target.closest('#app button');if(!b||b.disabled)return;
+ if(b.dataset.act)return ACT[b.dataset.act]();
+ if(b.dataset.a!==undefined){const a=b.dataset.a;if(b.dataset.w)S.win[a]=b.dataset.w;else delete S.win[a];save();
+  const y=scrollY;render();scrollTo(0,y)}});
+/* With a keyboard or clicker: space or the right arrow moves the show on, the left arrow goes back. */
+document.addEventListener('keydown',e=>{if(S.mode!=='show'||$('#ask').open)return;
+ if(e.key===' '||e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();ACT.next()}
+ else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();ACT.back()}});
+document.addEventListener('pointerdown',wake,true);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&AC&&S.mode==='show')wake()});
+render();
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('../sw.js').catch(()=>{});
+</script>
+</body>
+</html>

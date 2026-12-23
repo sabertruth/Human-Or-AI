@@ -93,7 +93,8 @@ const GAMES=[
  {t:'The Christmas Heist',parts:[{say:'Just because my name is Kishan doesn’t mean I hold the key to everything. But I know opportunity when I see it. Somewhere out there, two boxes are locked tight. Find them, pick them, open them. Because opportunity isn’t handed to you. Open or locked, you put the key in Kishan.',note:'Jingle the real keys, then drop the lock pick kits on the table.'}]},
  {t:'Buzz Wire',k:'Escape the bank without setting off the alarm',parts:[{say:'The boxes are open. The loot is yours. Now the hard part: getting out of the bank. Between you and the exit is the alarm wire. Guide the loop from one end to the other without touching it. One buzz and the alarm goes off, the guards come running, and you spend Christmas in a cell. Steady hands. Nerves of steel. And whatever you do, don’t sneeze.',note:'Touch the wire yourself once so everyone hears what the alarm sounds like.'}]},
  {t:'Soda Can Challenge',parts:[{first:'Put on the goggles.',say:'Science. Fizz. Pressure. Shake the can, open it without losing a drop, and I’ll weigh what’s left. Every gram you lose is a gram of shame.'}]},
- {t:'Water in the Face',k:'Double points',parts:[{first:'Roll up your sleeves very slowly.',say:'Final game. Double points. Pick a category, guess the words, and pray you don’t say the secret one. I’ve been looking forward to this all day.'}]}];
+ {t:'Water in the Face',k:'Double points',parts:[{first:'Roll up your sleeves very slowly.',say:'Final game. Double points. Pick a category, guess the words, and pray you don’t say the secret one. I’ve been looking forward to this all day.'}]},
+ {t:'The Awards',k:'On the TV',app:['../awards/index.html','Open the Awards'],parts:[{first:'Pick the winners on the Awards page, then share your screen to the TV.',say:'Before you go, the moment you’ve all been waiting for. Tonight, legends were made. Dignity was lost. Grapes were wasted. It’s time to honour the best, and the worst, of the night. Welcome… to the Christmas Awards.'}]}];
 
 /* A fact to read out before each game, one per part, in the same order as GAMES. */
 const FACTS=[
@@ -113,7 +114,8 @@ const FACTS=[
  ['The idea behind most front door locks today, pins that drop into a bolt, goes back to ancient Egypt, around four thousand years ago. Their locks and keys were made of wood.'],
  ['Everyone’s hands shake a tiny bit, all the time, about eight to twelve times a second. Doctors call it physiological tremor, and caffeine makes it worse. So if you’ve had three coffees today, good luck.'],
  ['A sealed can of soft drink holds about two to three times normal air pressure. That’s why it fights back.'],
- ['Your body is about sixty percent water. So, technically, you’re all mostly ammunition.']];
+ ['Your body is about sixty percent water. So, technically, you’re all mostly ammunition.'],
+ ['During the Second World War, metal was so scarce that Oscar winners were handed trophies made of painted plaster. They could swap them for real ones after the war.']];
 const KEY='order-of-play-v2',$=q=>document.querySelector(q);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 let S={done:[],open:null};

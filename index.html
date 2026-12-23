@@ -38,6 +38,8 @@ h1{font-size:clamp(34px,10vw,46px);line-height:1.05;font-weight:850;letter-spaci
 .plan h2{font-weight:900}
 .hat{background:linear-gradient(160deg,#163d2d,#0b2018 70%)}
 .hat h2{font-weight:900}
+.prize{background:radial-gradient(120% 90% at 75% 10%,#5a1d36,#1a0a10 75%)}
+.prize h2{font-family:Georgia,"Noto Serif","Times New Roman",serif;font-weight:700}
 .on{align-self:flex-start;background:var(--gold);color:#2a1200;font-weight:750;font-size:16px;border-radius:10px;padding:5px 11px}
 </style>
 </head>
@@ -65,7 +67,11 @@ h1{font-size:clamp(34px,10vw,46px);line-height:1.05;font-weight:850;letter-spaci
  <svg viewBox="0 0 360 280" preserveAspectRatio="xMaxYMin meet" aria-hidden="true"><g transform="translate(200 18) scale(.8)"><path fill="#d8172b" d="M30 138C36 86 70 38 132 26c30-6 46 8 44 30-12-12-30-13-44 0-18 17 22 50 36 82z"/><circle cx="176" cy="58" r="17" fill="#fff4e2"/><g fill="#2a0a0a"><ellipse cx="78" cy="98" rx="7" ry="9"/><ellipse cx="114" cy="96" rx="7" ry="9"/><ellipse cx="96" cy="118" rx="14" ry="6"/></g><rect x="14" y="130" width="172" height="36" rx="18" fill="#fff4e2"/></g></svg>
  <h2>The Santa Hat</h2><p>Put the hat on, tap their name, and the hat reads their mind and picks their team.</p><span class="n">Best with a Bluetooth speaker</span>
 </a>
-<p class="ver">v3</p>
+<a class="game prize" href="awards/index.html">
+ <svg viewBox="0 0 360 280" preserveAspectRatio="xMaxYMin meet" aria-hidden="true"><g transform="translate(238 26) scale(.9)"><path fill="#ffc94d" d="M30 8h60v34a30 30 0 0 1-60 0z"/><path fill="none" stroke="#ffc94d" stroke-width="7" d="M30 18H14v8a18 18 0 0 0 18 18M90 18h16v8a18 18 0 0 1-18 18"/><path fill="#e0a72a" d="M52 70h16v26H52z"/><path fill="#ffc94d" d="M36 96h48l6 14H30z"/><rect x="24" y="110" width="72" height="18" rx="4" fill="#8a3a1a"/><path fill="#fff4e2" d="m60 20 4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z"/></g></svg>
+ <h2>The Awards</h2><p>Pick tonight’s winners, then reveal them one by one on the TV with a drumroll.</p><span class="n">For the host, at the end of the night</span>
+</a>
+<p class="ver">v4</p>
 <script>
 'use strict';
 document.getElementById('ring').innerHTML=Array.from({length:10},(_,i)=>{const a=(i+1)*Math.PI/5-Math.PI/2;return`<circle cx="${268+62*Math.cos(a)}" cy="${88+62*Math.sin(a)}" r="${i===9?14:9.5}" fill="${i===9?'#ffc94d':i%2?'#ff5d73':'#fff4e2'}"/>`}).join('');
